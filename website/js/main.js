@@ -1,49 +1,69 @@
-// NEXORA HQ — main interactions
+// NEXORA HQ — accessible navigation and product catalog
 document.addEventListener('DOMContentLoaded', () => {
-  const yearEl = document.getElementById('year');
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
 
-  const toggle = document.querySelector('.nav-toggle');
-  const nav = document.querySelector('.nav');
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('primary-nav');
   if (toggle && nav) {
     toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', open);
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
     });
-    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
       nav.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation');
     }));
   }
 
   const grid = document.getElementById('product-grid');
-  if (grid) {
-    fetch('products.json')
-      .then(r => { if (!r.ok) throw new Error('Failed to load products'); return r.json(); })
-      .then(products => {
-        if (!Array.isArray(products) || !products.length) return;
-        grid.innerHTML = products.map(p => `
-          <article class="product-card">
-            <div class="category">${escapeHtml(p.category || 'Product')}</div>
-            <h3>${escapeHtml(p.name || 'Untitled')}</h3>
-            <p>${escapeHtml(p.description || '')}</p>
-            ${p.status ? `<p class="note">${escapeHtml(p.status)}</p>` : ''}
-            ${p.url ? `<a class="btn btn-primary" href="${escapeHtml(p.url)}">Open tool</a>` : ''}
-          </article>
-        `).join('');
-        document.querySelectorAll('.product-card').forEach(el => observer.observe(el));
-      })
-      .catch(() => {});
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add('fade-in'); observer.unobserve(entry.target); }
+  if (!grid) return;
+  fetch('/products.json', { headers: { Accept: 'application/json' } })
+    .then(response => {
+      if (!response.ok) throw new Error('Catalog unavailable');
+      return response.json();
+    })
+    .then(products => {
+      if (!Array.isArray(products) || products.length === 0) {
+        grid.innerHTML = '<div class="loading-card">New products are in the works. Please check back soon.</div>';
+        return;
+      }
+      grid.innerHTML = products.map(product => {
+        const url = safeProductUrl(product.url);
+        const title = escapeHtml(product.name || 'Digital product');
+        const category = escapeHtml(product.category || 'NEXORA');
+        const description = escapeHtml(product.description || '');
+        const status = escapeHtml(product.status || 'In development');
+        return `<article class="product-card">
+          <div class="product-icon" aria-hidden="true">✳</div>
+          <span class="product-category">${category}</span>
+          <h3>${title}</h3>
+          <p>${description}</p>
+          <div class="product-meta"><span class="product-status">${status}</span>
+          ${url ? `<a class="product-link" href="${url}">Explore tool ↗</a>` : ''}</div>
+        </article>`;
+      }).join('');
+    })
+    .catch(() => {
+      grid.innerHTML = '<div class="loading-card">The catalog is temporarily unavailable. Please try again later.</div>';
     });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.card, .about-grid > *').forEach(el => observer.observe(el));
 });
 
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function safeProductUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin && url.protocol !== 'https:') return '';
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
 }
