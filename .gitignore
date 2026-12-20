@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.next/
+.cache/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.wrangler/
