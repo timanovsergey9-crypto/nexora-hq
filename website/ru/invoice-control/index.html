@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A simple private invoice tracker for freelancers and small businesses. Track due dates, overdue invoices and prepare payment reminders.">
+<title>Invoice Control — NEXORA</title>
+<style>
+:root{--ink:#172033;--muted:#687386;--line:#e6eaf0;--paper:#f6f8fb;--blue:#315cf5;--green:#16865b;--red:#c34242;--amber:#a56a13}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#101a31;color:white;padding:17px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:#cbd5ff;text-decoration:none;font-size:13px}.brand{font-weight:800;letter-spacing:.13em}
+main{max-width:1120px;margin:32px auto;padding:0 18px}.intro{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:7px 0}.sub{color:var(--muted);max-width:650px;margin:0}
+button,.button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px}.primary{background:var(--blue);color:white}.secondary{background:white;border:1px solid var(--line);color:var(--ink)}.danger{color:var(--red);background:#fff0f0}.small{padding:7px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:5px;letter-spacing:-.03em}.stat.over strong{color:var(--red)}
+.panel{margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}h2{font-size:17px;margin:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.wide{grid-column:span 2}label{font-size:12px;font-weight:700;color:#4e596b}input,select{width:100%;border:1px solid #dce2eb;border-radius:9px;padding:11px 10px;background:white;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #cbd6ff;border-color:var(--blue)}.form-actions{display:flex;gap:8px;align-items:end}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:10px;border-bottom:1px solid var(--line)}td{padding:13px 10px;border-bottom:1px solid #eef1f5;font-size:13px}tr:last-child td{border-bottom:0}.client{font-weight:700}.muted{color:var(--muted)}.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:800;background:#eef2f8}.pill.paid{background:#e5f6ee;color:var(--green)}.pill.overdue{background:#fff0f0;color:var(--red)}.pill.due{background:#fff5e3;color:var(--amber)}.actions{display:flex;gap:5px;flex-wrap:wrap}.empty{text-align:center;color:var(--muted);padding:30px}.note{font-size:12px;color:var(--muted);margin:10px 0 0}.notice{background:#eef3ff;border:1px solid #dce5ff;border-radius:12px;padding:12px 14px;color:#35466e;font-size:12px;margin:16px 0}
+footer{max-width:1120px;margin:0 auto;padding:8px 18px 34px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.intro{display:block}.intro .primary{margin-top:15px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}.field.wide{grid-column:span 2}.form-actions{grid-column:span 2}.panel{padding:14px}main{margin-top:23px}}
+@media(max-width:380px){.formgrid{grid-template-columns:1fr}.field.wide,.form-actions{grid-column:span 1}}
+</style></head>
+<body>
+<header><div class="brand">NEXORA</div><div style="display:flex;gap:14px;align-items:center"><a href="/ru/">← NEXORA</a><a href="/invoice-control/">EN</a></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">ПРИЛОЖЕНИЯ NEXORA · РАННИЙ ДОСТУП</div><h1>Invoice Control</h1><p class="sub">Простой способ учитывать счета, сроки оплаты и задолженности. Регистрация не требуется.</p></div><button class="primary" id="exportTop">↓ Экспорт CSV</button></section>
+<section class="stats">
+<div class="stat"><span>Всего к получению</span><strong id="outstanding">$0.00</strong></div>
+<div class="stat over"><span>Просрочено</span><strong id="overdue">$0.00</strong></div>
+<div class="stat"><span>К оплате за 7 дней</span><strong id="dueSoon">$0.00</strong></div>
+<div class="stat"><span>Оплачено в этом месяце</span><strong id="paidMonth">$0.00</strong></div>
+</section>
+<section class="panel" id="editor">
+<div class="panel-head"><h2 id="formTitle">Добавить счёт</h2><button class="secondary small" id="resetForm" type="button">Очистить форму</button></div>
+<form id="invoiceForm"><input type="hidden" id="editId">
+<div class="formgrid">
+<div class="field wide"><label for="client">Клиент / компания *</label><input id="client" required maxlength="90" placeholder="например, ООО «Пример»"></div>
+<div class="field"><label for="number">Номер счёта *</label><input id="number" required maxlength="40" placeholder="INV-001"></div>
+<div class="field"><label for="amount">Сумма *</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="250.00"></div>
+<div class="field"><label for="currency">Валюта</label><select id="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option></select></div>
+<div class="field"><label for="issue">Дата выставления</label><input id="issue" type="date"></div>
+<div class="field"><label for="due">Срок оплаты *</label><input id="due" type="date" required></div>
+<div class="field wide"><label for="email">Email клиента (необязательно)</label><input id="email" type="email" maxlength="120" placeholder="billing@example.com"></div>
+<div class="form-actions"><button class="primary" type="submit" id="saveBtn">Сохранить счёт</button><button class="secondary" type="button" id="cancelEdit" hidden>Отменить редактирование</button></div>
+</div></form><p class="note">Данные хранятся только в этом браузере на этом устройстве. Регулярно экспортируйте резервную копию CSV. Инструмент не отправляет письма и не принимает платежи.</p>
+</section>
+<section class="panel">
+<div class="panel-head"><h2>Ваши счета</h2><div class="toolbar"><select id="filter" aria-label="Filter invoices"><option value="all">Все счета</option><option value="unpaid">Не оплачено</option><option value="overdue">Просрочено</option><option value="paid">Оплачено</option></select><button class="secondary small" id="exportBtn">Export CSV</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Клиент / счёт</th><th>Срок оплаты</th><th>Сумма</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Счетов пока нет. Добавьте первый счёт выше.</td></tr></tbody></table></div>
+</section>
+<div class="notice"><strong>Конфиденциальность:</strong> Записи о счетах хранятся только в этом браузере и не загружаются на серверы NEXORA. Люди с доступом к профилю браузера могут их увидеть. Не вводите данные банковских карт или доступа к банковскому счёту.</div>
+</main>
+<footer>© <span id="year"></span> NEXORA · Invoice Control · Бесплатный прототип раннего доступа. Не является бухгалтерской или налоговой консультацией.</footer>
+<script>
+(()=> {
+const KEY='nexora_invoice_control_v1';
+const $=id=>document.getElementById(id);
+let invoices=[];
+try{invoices=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(invoices))invoices=[]}catch{invoices=[]}
+const money=(n,c)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:c||'USD'}).format(Number(n)||0);
+const moneyByВалюта=list=>{const totals=list.reduce((map,x)=>{const c=x.currency||'USD';map[c]=(map[c]||0)+Number(x.amount||0);return map;},{});const entries=Object.entries(totals);return entries.length?entries.map(([c,n])=>money(n,c)).join(' · '):money(0,'USD')};
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const dateValue=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>s?dateValue(s).toLocaleDateString('ru-RU',{month:'short',day:'numeric',year:'numeric'}):'—';
+const status=x=>x.paid?'paid':(dateValue(x.due)<today()?'overdue':(dateValue(x.due)-today()<=7*86400000?'due':'unpaid'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(invoices));
+function render(){
+ const unpaid=invoices.filter(x=>!x.paid), over=unpaid.filter(x=>status(x)==='overdue'), soon=unpaid.filter(x=>{const n=dateValue(x.due)-today();return n>=0&&n<=7*86400000});
+ const current=new Date();
+ $('outstanding').textContent=money(unpaid.reduce((a,x)=>a+Number(x.amount),0),unpaid[0]?.currency||'USD');
+ $('overdue').textContent=money(over.reduce((a,x)=>a+Number(x.amount),0),over[0]?.currency||'USD');
+ $('dueSoon').textContent=money(soon.reduce((a,x)=>a+Number(x.amount),0),soon[0]?.currency||'USD');
+ $('paidMonth').textContent=money(invoices.filter(x=>x.paid&&x.paidAt&&new Date(x.paidAt).getMonth()===current.getMonth()&&new Date(x.paidAt).getFullYear()===current.getFullYear()).reduce((a,x)=>a+Number(x.amount),0),invoices.find(x=>x.paid)?.currency||'USD');
+ const filter=$('filter').value;
+ const list=invoices.filter(x=>filter==='all'||(filter==='paid'?x.paid:filter==='overdue'?status(x)==='overdue':!x.paid)).sort((a,b)=>a.due.localeCompare(b.due));
+ $('rows').innerHTML=list.length?list.map(x=>{const st=status(x);return '<tr><td><div class="client">'+esc(x.client)+'</div><div class="muted">'+esc(x.number)+'</div></td><td>'+fmt(x.due)+'</td><td><strong>'+money(x.amount,x.currency)+'</strong></td><td><span class="pill '+(x.paid?'paid':st==='overdue'?'overdue':st==='due'?'due':'')+'">'+(x.paid?'Оплачено':st==='overdue'?'Просрочено':st==='due'?'Due soon':'Не оплачено')+'</span></td><td><div class="actions">'+(x.paid?'':'<button class="secondary small" data-act="paid" data-id="'+x.id+'">Mark paid</button>')+'<button class="secondary small" data-act="remind" data-id="'+x.id+'">Reminder</button><button class="secondary small" data-act="edit" data-id="'+x.id+'">Edit</button><button class="danger small" data-act="delete" data-id="'+x.id+'">Delete</button></div></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">No invoices in this view.</td></tr>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function reset(){ $('invoiceForm').reset();$('editId').value='';$('formTitle').textContent='Добавить счёт';$('saveBtn').textContent='Сохранить счёт';$('cancelEdit').hidden=true;$('issue').value=localDate()}
+$('invoiceForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const old=invoices.find(x=>x.id===id);const x={id:id||String(Date.now()),client:$('client').value.trim(),number:$('number').value.trim(),amount:Number($('amount').value),currency:$('currency').value,issue:$('issue').value,due:$('due').value,email:$('email').value.trim(),paid:old?.paid||false,paidAt:old?.paidAt||null};if(!x.client||!x.number||!x.due||!(x.amount>0))return;if(old)invoices=invoices.map(v=>v.id===id?x:v);else invoices.push(x);save();reset();render()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const x=invoices.find(v=>v.id===b.dataset.id);if(!x)return;switch(b.dataset.act){case'paid':if(confirm('Отметить счёт '+x.number+' как оплаченный?')){x.paid=true;x.paidAt=new Date().toISOString();save();render()}break;case'delete':if(confirm('Удалить счёт '+x.number+'? Это действие нельзя отменить.')){invoices=invoices.filter(v=>v.id!==x.id);save();render()}break;case'edit':$('editId').value=x.id;$('client').value=x.client;$('number').value=x.number;$('amount').value=x.amount;$('currency').value=x.currency;$('issue').value=x.issue;$('due').value=x.due;$('email').value=x.email;$('formTitle').textContent='Изменить счёт';$('saveBtn').textContent='Обновить счёт';$('cancelEdit').hidden=false;$('editor').scrollIntoView({behavior:'smooth'});break;case'remind':{const subject=encodeURIComponent('Напоминание об оплате счёта '+x.number);const body=encodeURIComponent('Здравствуйте, '+x.client+',\n\nНапоминаем, что срок оплаты счёта '+x.number+' на сумму '+money(x.amount,x.currency)+' истёк '+fmt(x.due)+'.\n\nЕсли у вас есть вопросы, пожалуйста, сообщите нам. Спасибо!');location.href='mailto:'+encodeURIComponent(x.email)+'?subject='+subject+'&body='+body;break}}});
+$('cancelEdit').addEventListener('click',reset);$('resetForm').addEventListener('click',reset);$('filter').addEventListener('change',render);
+function exportCsv(){const head=['Client','Invoice number','Сумма','Валюта','Дата выставления','Срок оплаты','Client email','Статус','Оплачено date'];const lines=[head,...invoices.map(x=>[x.client,x.number,x.amount,x.currency,x.issue,x.due,x.email,x.paid?'Оплачено':status(x),x.paidAt||''])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nexora-scheta.csv';a.click();URL.revokeObjectURL(url)}
+$('exportBtn').addEventListener('click',exportCsv);$('exportTop').addEventListener('click',exportCsv);$('year').textContent=new Date().getFullYear();reset();render();
+})();
+</script></body></html>
