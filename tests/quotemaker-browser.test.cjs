@@ -63,9 +63,11 @@ const cases = [
       const importPage = await importContext.newPage();
       importPage.on('dialog', dialog => dialog.accept());
       await importPage.goto('http://127.0.0.1:4173' + item.route);
-      await importPage.locator('#backupFile').setInputFiles(backupPath);
-      await importPage.locator('#importBackup').click();
-      await importPage.locator('#backupFile').setInputFiles(backupPath);
+      const [fileChooser] = await Promise.all([
+        importPage.waitForEvent('filechooser'),
+        importPage.locator('#importBackup').click(),
+      ]);
+      await fileChooser.setFiles(backupPath);
       await importPage.waitForFunction(() => document.querySelectorAll('.saveditem').length === 1);
       assert.equal(await importPage.locator('.saveditem').count(), 1, item.language + ': imported proposal should appear');
       await importContext.close();
