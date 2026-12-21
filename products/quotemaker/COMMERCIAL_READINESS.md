@@ -38,3 +38,12 @@ Test a one-time price around US$9.99 for the bilingual package. Do not treat thi
 
 ## Payment provider note
 Gumroad's current payout documentation lists Kazakhstan bank payouts in KZT and requires a payout method before a product can be published. Verify the seller's actual payout country, identity and bank details in the account before relying on this route. Provider eligibility and fees can change.
+
+
+## Payment platform research (checked 22 Dec 2026)
+Gumroad is a candidate for a first one-time digital download because it has no monthly fee. Its current fee page lists 10% + US$0.50 for direct sales, with card processing charged separately; Discover marketplace sales are 30%. Its payout documentation lists Kazakhstan bank payouts in KZT, but the usual minimum payout is US$100 and identity/residency or business documentation may be required. Confirm the actual payout country and settings in the seller account before choosing it.
+
+- Fees: https://gumroad.com/help/article/66-gumroads-fees
+- Payouts: https://gumroad.com/help/article/13-getting-paid
+
+Lemon Squeezy is not a suitable new-store choice: it stopped accepting new sign-ups on 16 Nov 2026 and plans to stop processing transactions on 31 Mar 2027.
