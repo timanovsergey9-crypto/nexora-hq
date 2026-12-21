@@ -46,3 +46,16 @@ jobs:
                 raise SystemExit(f"{name}: seller profile or backup logic missing")
               print(f"Required elements and backup logic OK: {name}")
           PY
+
+      - name: Install Chromium test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run browser regression tests
+        run: |
+          python3 -m http.server 4173 --directory website >/tmp/quotemaker-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/quotemaker/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/quotemaker-browser.test.cjs
