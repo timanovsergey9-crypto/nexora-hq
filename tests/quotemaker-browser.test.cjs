@@ -134,6 +134,9 @@ const cases = [
       await page.emulateMedia({ media: 'print' });
       assert.equal(await page.locator('.printhead').evaluate(el => getComputedStyle(el).display), 'flex', item.language + ': branded print header should appear');
       assert.equal(await page.locator('#savedPanel').evaluate(el => getComputedStyle(el).display), 'none', item.language + ': saved drafts should be hidden when printing');
+      const pdf = await page.pdf({ format: 'A4', printBackground: true });
+      assert.equal(pdf.subarray(0, 4).toString(), '%PDF', item.language + ': print flow should generate a valid PDF file');
+      assert.ok(pdf.length > 1500, item.language + ': generated PDF should contain the proposal');
       await context.close();
       console.log('PASS ' + item.language + ': 375px mobile layout and print stylesheet');
     }
