@@ -12,5 +12,12 @@
     "description": "A private wedding planner for tasks, budget, guests, vendors and the wedding-day timeline.",
     "status": "Free early-access prototype",
     "url": "wedding/"
+  },
+  {
+    "name": "NEXORA QuoteMaker",
+    "category": "Business tools",
+    "description": "Create client proposals with line items, quantities, pricing, optional tax and discounts, then print or save as PDF. Data stays in the browser.",
+    "status": "Free browser prototype",
+    "url": "quotemaker/"
   }
 ]
