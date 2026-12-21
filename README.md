@@ -31,11 +31,11 @@ Our goal is to research real customer problems and build useful digital products
 | `apps/` | Application projects |
 | `ai-agents/` | Agent roles and workflow specifications |
 | `infrastructure/` | Hosting and deployment notes |
-| `website/` | Main website project |
+| `website/` | Main website and public product pages |
 
 ## Current status
 
-This is the initial project foundation. No storefront, payment processing, AI-agent automation, or production website is claimed to be live yet.
+The public NEXORA website is hosted on Cloudflare Workers. The website portfolio currently presents early browser-based prototypes, including Invoice Control, NEXORA Wedding, and QuoteMaker. These tools are not production SaaS services: data remains in the user's browser unless a product page explicitly says otherwise. No payment processing or automated customer delivery is claimed.
 
 ## Getting started
 
