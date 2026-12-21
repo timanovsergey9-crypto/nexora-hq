@@ -91,6 +91,30 @@ const cases = [
       await context.close();
       console.log('PASS ' + item.language + ': single-price mode');
     }
+
+    for (const item of cases) {
+      const context = await browser.newContext({
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173' + item.route);
+      const widths = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+      }));
+      assert.ok(widths.document <= widths.viewport + 1, item.language + ': page should not overflow horizontally on a 375px mobile viewport: ' + JSON.stringify(widths));
+      await page.locator('#client').fill(item.client);
+      await page.locator('#rows .rate').first().fill('125');
+      assert.match(await page.locator('#total').innerText(), /125[.,]00|125/);
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await page.locator('.printhead').evaluate(el => getComputedStyle(el).display), 'flex', item.language + ': branded print header should appear');
+      assert.equal(await page.locator('#savedPanel').evaluate(el => getComputedStyle(el).display), 'none', item.language + ': saved drafts should be hidden when printing');
+      await context.close();
+      console.log('PASS ' + item.language + ': 375px mobile layout and print stylesheet');
+    }
   } finally {
     await browser.close();
     await fs.rm(tempDir, { recursive: true, force: true });
