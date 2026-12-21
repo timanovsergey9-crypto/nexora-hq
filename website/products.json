@@ -5,5 +5,12 @@
     "description": "A simple private invoice tracker for freelancers and small businesses. Track due dates, overdue invoices, mark payments and prepare email reminders.",
     "status": "Free early-access prototype",
     "url": "invoice-control/"
+  },
+  {
+    "name": "NEXORA Wedding",
+    "category": "Planning tools",
+    "description": "A private wedding planner for tasks, budget, guests, vendors and the wedding-day timeline.",
+    "status": "Free early-access prototype",
+    "url": "wedding/"
   }
 ]
