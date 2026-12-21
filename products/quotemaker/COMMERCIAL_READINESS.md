@@ -21,7 +21,7 @@ This is a static browser app, not a hosted SaaS:
 - data can be lost if browser storage is cleared or the user changes devices without exporting a backup.
 
 ## Recommended first commercial format
-Do not sell it as a subscription SaaS. If demand is validated, package the standalone HTML versions with the bilingual user guides and a clear personal/small-business use license as a one-time digital download. Keep the public hosted version as a demo or free trial. This is a lightweight downloadable utility; customers should be told plainly that their data stays on their own device.
+Do not sell it as a subscription SaaS. A bilingual beta package is now built automatically by GitHub Actions. It contains the standalone English and Russian HTML apps and the user guides. Chromium tests verify that both files also save drafts when opened locally. This is not yet a final paid release: add and approve a plain-language license, validate demand, and set up the seller account before listing it. Keep the public hosted version as a demo or free trial. Customers must be told plainly that their data stays on their own device.
 
 ## Initial audience
 Freelancers and solo service providers who regularly send small project estimates: web/design studios, developers, marketers, consultants and independent creative professionals.
