@@ -24,7 +24,7 @@
       <a class="brand" href="/" aria-label="NEXORA home"><span class="brand-symbol">N</span><span>NEXORA</span></a>
       <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span></button>
       <nav class="nav" id="primary-nav" aria-label="Main navigation">
-        <a href="#products">Products</a><a href="#approach">Our approach</a><a href="#about">About</a>
+        <a href="#products">Products</a><a href="#approach">Our approach</a><a href="#about">About</a><a class="language-link" href="/ru/" lang="ru" aria-label="Перейти на русский">RU</a>
         <a class="nav-cta" href="#products">Explore tools <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -77,10 +77,23 @@
       </div>
     </section>
     <section class="contact-strip">
-      <div class="container contact-inner"><div><p class="eyebrow">CONTACT NEXORA</p><h2>Clear communication. No guesswork.</h2><p class="contact-note">Our official email and social channels are being prepared. We will publish direct contact details here once they are verified.</p></div><a class="button button-light" href="#products">Explore products <span aria-hidden="true">↗</span></a></div>
+      <div class="container contact-inner"><div><p class="eyebrow">CONTACT NEXORA</p><h2>Clear communication. No guesswork.</h2><p class="contact-note">Questions about a product, partnership enquiries or ideas? Write to our team. We read every message.</p>
+          <a class="contact-email" href="mailto:nexoraoff01@gmail.com">nexoraoff01@gmail.com</a>
+          <form class="feedback-form" id="feedbackForm">
+            <label for="feedbackType">What is your message about?</label>
+            <select id="feedbackType" required><option value="Product question">Product question</option><option value="Feedback / suggestion">Feedback / suggestion</option><option value="Bug report">Bug report</option><option value="Partnership">Partnership</option></select>
+            <label for="feedbackMessage">Your message</label>
+            <textarea id="feedbackMessage" required maxlength="3000" rows="3" placeholder="Tell us how we can help…"></textarea>
+            <label for="feedbackEmail">Your email (so we can reply)</label>
+            <input id="feedbackEmail" type="email" required maxlength="160" placeholder="you@example.com">
+            <button class="button button-light" type="submit">Send message ↗</button>
+            <p class="form-hint">Your email app will open with the message prepared. Nothing is sent until you press Send in your email app.</p>
+          </form>
+        </div><div class="contact-side"><span class="contact-side-mark">N</span><p>Real feedback helps us build better products.</p></div></div>
     </section>
   </main>
-  <footer class="footer"><div class="container footer-main"><a class="brand" href="/"><span class="brand-symbol">N</span><span>NEXORA</span></a><p>Independent digital products, built around real needs.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/timanovsergey9-crypto/nexora-hq" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></div><div class="container footer-bottom"><span>© <span id="year"></span> NEXORA. All rights reserved.</span><span>Independent digital product studio</span></div></footer>
+  <footer class="footer"><div class="container footer-main"><a class="brand" href="/"><span class="brand-symbol">N</span><span>NEXORA</span></a><p>Independent digital products, built around real needs.</p><nav aria-label="Legal"><a href="mailto:nexoraoff01@gmail.com">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/timanovsergey9-crypto/nexora-hq" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></div><div class="container footer-bottom"><span>© <span id="year"></span> NEXORA. All rights reserved.</span><span>Independent digital product studio</span></div></footer>
   <script src="/js/main.js" defer></script>
+  <script>document.addEventListener("DOMContentLoaded",()=>{const f=document.getElementById("feedbackForm");if(f)f.addEventListener("submit",e=>{e.preventDefault();const type=document.getElementById("feedbackType").value;const msg=document.getElementById("feedbackMessage").value.trim();const reply=document.getElementById("feedbackEmail").value.trim();const subject=encodeURIComponent("[NEXORA] "+type);const body=encodeURIComponent("Reply to: "+reply+"\n\n"+msg);window.location.href="mailto:nexoraoff01@gmail.com?subject="+subject+"&body="+body;});});</script>
 </body>
 </html>
