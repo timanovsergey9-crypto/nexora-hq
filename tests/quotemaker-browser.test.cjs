@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const cases = [
   { route: '/quotemaker/', language: 'en', client: 'Acme Studio', seller: 'NEXORA Seller', tax: '10', discount: '5', expected: /209[.,]00|209/ },
@@ -90,6 +91,27 @@ const cases = [
       assert.equal(await page.locator('.saveditem').count(), 1, item.language + ': single-price proposal should save');
       await context.close();
       console.log('PASS ' + item.language + ': single-price mode');
+    }
+
+    for (const item of cases) {
+      const relativePath = item.language === 'en'
+        ? '../website/quotemaker/index.html'
+        : '../website/ru/quotemaker/index.html';
+      const offlinePath = path.join(tempDir, 'offline-' + item.language + '.html');
+      await fs.copyFile(path.join(__dirname, relativePath), offlinePath);
+      const offlineContext = await browser.newContext();
+      const offlinePage = await offlineContext.newPage();
+      await offlinePage.goto(pathToFileURL(offlinePath).href);
+      await offlinePage.locator('#client').fill(item.client);
+      await offlinePage.locator('#rows .itemdesc').first().fill('Offline service');
+      await offlinePage.locator('#rows .rate').first().fill('75');
+      await offlinePage.locator('#save').click();
+      assert.equal(await offlinePage.locator('.saveditem').count(), 1, item.language + ': local file should save a proposal');
+      await offlinePage.reload();
+      assert.equal(await offlinePage.locator('.saveditem').count(), 1, item.language + ': local file should persist proposals after reload');
+      await offlineContext.close();
+      console.log('PASS ' + item.language + ': standalone file storage');
+
     }
 
     for (const item of cases) {
