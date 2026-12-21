@@ -55,7 +55,9 @@ const KEY='nexora_invoice_control_v1';
 const $=id=>document.getElementById(id);
 let invoices=[];
 try{invoices=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(invoices))invoices=[]}catch{invoices=[]}
-const money=(n,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:c||'USD'}).format(Number(n)||0);\nconst moneyByCurrency=list=>{const totals=list.reduce((map,x)=>{const c=x.currency||'USD';map[c]=(map[c]||0)+Number(x.amount||0);return map;},{});const entries=Object.entries(totals);return entries.length?entries.map(([c,n])=>money(n,c)).join(' · '):money(0,'USD')};\nconst localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const money=(n,c)=>new Intl.NumberFormat('en-US',{style:'currency',currency:c||'USD'}).format(Number(n)||0);
+const moneyByCurrency=list=>{const totals=list.reduce((map,x)=>{const c=x.currency||'USD';map[c]=(map[c]||0)+Number(x.amount||0);return map;},{});const entries=Object.entries(totals);return entries.length?entries.map(([c,n])=>money(n,c)).join(' · '):money(0,'USD')};
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const dateValue=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=s=>s?dateValue(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
