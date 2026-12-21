@@ -36,11 +36,13 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib
-          required = ["seller", "sellerEmail", "sellerPhone", "sellerAddress", "sellerWebsite", "sellerTaxId", "saved", "print", "singleMode"]
+          required = ["seller", "sellerEmail", "sellerPhone", "sellerAddress", "sellerWebsite", "sellerTaxId", "saved", "print", "singleMode", "exportBackup", "importBackup", "backupFile"]
           for name in ["website/quotemaker/index.html", "website/ru/quotemaker/index.html"]:
               html = pathlib.Path(name).read_text(encoding="utf-8")
               missing = [item for item in required if f'id="{item}"' not in html]
               if missing:
                   raise SystemExit(f"{name}: missing elements: {missing}")
-              print(f"Required elements OK: {name}")
+              if "nexora-quotemaker-seller_" not in html or "nexora-quotemaker-backup" not in html:
+                raise SystemExit(f"{name}: seller profile or backup logic missing")
+              print(f"Required elements and backup logic OK: {name}")
           PY
