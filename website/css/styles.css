@@ -13,3 +13,19 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .contact-note{max-width:560px;margin:12px 0 0;color:rgba(255,255,255,.82);font-size:13px;line-height:1.75}.principle{transition:background .2s ease}.principle:hover{background:linear-gradient(90deg,rgba(155,140,255,.055),transparent 75%)}.principle h3{letter-spacing:-.02em}.principle p{line-height:1.8}
+
+/* Contact and language additions */
+.language-link{padding:7px 10px!important;border:1px solid var(--line);border-radius:7px;color:var(--cyan)!important;font-weight:800}
+.contact-strip{background:linear-gradient(110deg,#5d56aa,#315f78)}
+.contact-inner{align-items:flex-start}
+.contact-email{display:inline-block;margin-top:12px;color:#fff;font-size:18px;font-weight:750;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:3px}
+.feedback-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;max-width:660px;margin-top:22px}
+.feedback-form label{color:rgba(255,255,255,.9);font-size:11px;font-weight:700}
+.feedback-form input,.feedback-form select,.feedback-form textarea{width:100%;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:rgba(13,20,39,.2);color:white;padding:11px;font:inherit;font-size:13px;min-width:0}
+.feedback-form select option{color:#111}
+.feedback-form textarea{grid-column:1/-1;resize:vertical}
+.feedback-form button{grid-column:1/-1;justify-self:start;margin-top:5px;border:0}
+.feedback-form input::placeholder,.feedback-form textarea::placeholder{color:rgba(255,255,255,.65)}
+.form-hint{grid-column:1/-1;margin:2px 0 0;color:rgba(255,255,255,.75);font-size:10px;line-height:1.6}
+.contact-side{display:none}
+@media(max-width:650px){.feedback-form{grid-template-columns:1fr}.feedback-form textarea,.feedback-form button,.form-hint{grid-column:1}.contact-email{font-size:16px}.nav .language-link{align-self:flex-start;margin:5px 0}}
