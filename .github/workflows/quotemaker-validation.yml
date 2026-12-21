@@ -1,0 +1,46 @@
+name: QuoteMaker validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [quotemaker-commercial-v1]
+
+jobs:
+  validate-quotemaker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check embedded JavaScript in RU and EN pages
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          files = [
+              pathlib.Path("website/quotemaker/index.html"),
+              pathlib.Path("website/ru/quotemaker/index.html"),
+          ]
+          for path in files:
+              html = path.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+              if len(scripts) != 1:
+                  raise SystemExit(f"{path}: expected exactly one inline script, found {len(scripts)}")
+              pathlib.Path("/tmp/quotemaker-check.js").write_text(scripts[0], encoding="utf-8")
+              import subprocess
+              subprocess.run(["node", "--check", "/tmp/quotemaker-check.js"], check=True)
+              print(f"JavaScript syntax OK: {path}")
+          PY
+      - name: Check required page elements
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          required = ["seller", "sellerEmail", "sellerPhone", "sellerAddress", "sellerWebsite", "sellerTaxId", "saved", "print", "singleMode"]
+          for name in ["website/quotemaker/index.html", "website/ru/quotemaker/index.html"]:
+              html = pathlib.Path(name).read_text(encoding="utf-8")
+              missing = [item for item in required if f'id="{item}"' not in html]
+              if missing:
+                  raise SystemExit(f"{name}: missing elements: {missing}")
+              print(f"Required elements OK: {name}")
+          PY
