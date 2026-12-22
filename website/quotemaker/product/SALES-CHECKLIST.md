@@ -3,23 +3,23 @@
 Do not publish a paid listing until all required checks are complete.
 
 ## Product
-- [ ] Build the final downloadable ZIP with the app, guide, license and support details.
-- [ ] Test the extracted ZIP on a clean device/browser.
-- [ ] Test itemized mode, single-price mode, totals, tax, discount, save/open/delete, export/import and print-to-PDF.
-- [ ] Test English and Russian pages on mobile and desktop.
-- [ ] Exclude test data, client data, secrets and development files.
-- [ ] Verify live URLs and canonical URLs.
+- [x] Build the bilingual downloadable ZIP with both standalone apps, guides, license and support details.
+- [x] Test the extracted ZIP in a clean Chromium context; both language versions open offline, save drafts and retain them after reload.
+- [x] Automated regression tests cover itemized and single-price modes, totals, tax, discount, save/open/edit/delete, backup export/import and PDF print output.
+- [x] Automated tests cover English and Russian on desktop and a 375px mobile viewport.
+- [x] Package contains only the two standalone app files, quick-start guide, bilingual user guides and license; no test/customer data or secrets.
+- [x] Verify production app, bilingual product pages and public download URL.
 
 ## Sales page
-- [ ] Describe it accurately as a browser-based proposal builder, not accounting software.
+- [x] Describe it accurately as a browser-based proposal builder, not accounting software.
 - [ ] Add genuine screenshots and a demonstration.
-- [ ] Explain local-only storage and backup responsibility before purchase.
-- [ ] State languages, currencies, requirements and limitations.
+- [x] Explain local-only storage and backup responsibility before purchase.
+- [x] State languages, currencies, requirements and limitations.
 - [ ] Display license, support, refund policy and seller information required by platform and law.
 - [ ] Set price after reviewing comparable products and fees.
 
 ## Payments and delivery
-- [ ] Verify support for a Kazakhstan seller identity and Kazakhstan bank payout route.
+- [x] Confirm from Gumroad's published payout documentation that Kazakhstan bank payouts are listed in KZT; account-level eligibility still requires seller verification.
 - [ ] Complete identity, tax and payout checks using accurate seller information.
 - [ ] Check fees, payout minimums, conversion, refunds and chargebacks.
 - [ ] Upload the final ZIP and verify automatic delivery.
