@@ -153,7 +153,7 @@ const cases = [
     const packageDownload = await packageDownloadPromise;
     const packagePath = path.join(tempDir, 'NEXORA-QuoteMaker-Bilingual-v1.0.zip');
     await packageDownload.saveAs(packagePath);
-    const archiveFiles = execFileSync('unzip', ['-Z1', packagePath], { encoding: 'utf8' }).trim().split(/\\r?\\n/);
+    const archiveFiles = execFileSync('unzip', ['-Z1', packagePath], { encoding: 'utf8' }).trim().split(String.fromCharCode(10));
     for (const required of ['QuoteMaker-EN.html','QuoteMaker-RU.html','START_HERE.md','USER_GUIDE_EN.md','USER_GUIDE_RU.md','LICENSE_BILINGUAL.md']) {
       assert.ok(archiveFiles.includes(required), 'download ZIP should contain ' + required + '; found entries: ' + JSON.stringify(archiveFiles));
     }
