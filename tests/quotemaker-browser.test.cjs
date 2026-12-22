@@ -155,7 +155,7 @@ const cases = [
     await packageDownload.saveAs(packagePath);
     const archiveFiles = execFileSync('unzip', ['-Z1', packagePath], { encoding: 'utf8' }).trim().split(/\\r?\\n/);
     for (const required of ['QuoteMaker-EN.html','QuoteMaker-RU.html','START_HERE.md','USER_GUIDE_EN.md','USER_GUIDE_RU.md','LICENSE_BILINGUAL.md']) {
-      assert.ok(archiveFiles.includes(required), 'download ZIP should contain ' + required);
+      assert.ok(archiveFiles.includes(required), 'download ZIP should contain ' + required + '; found entries: ' + JSON.stringify(archiveFiles));
     }
     const bundledRussian = execFileSync('unzip', ['-p', packagePath, 'QuoteMaker-RU.html'], { encoding: 'utf8' });
     assert.ok(bundledRussian.includes('lang="ru"'), 'ZIP should include the Russian app');
