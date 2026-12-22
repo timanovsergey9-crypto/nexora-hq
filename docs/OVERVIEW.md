@@ -9,10 +9,10 @@ The NEXORA website is live on Cloudflare Workers. Its catalog currently lists th
 - **Invoice Control** — a private invoice-tracking prototype.
 - **NEXORA Wedding** — a private wedding-planning prototype.
 
-These are early-stage browser tools, not production SaaS subscriptions. Product data is stored locally in the user's browser unless a product page explicitly says otherwise. The portfolio is not yet a paid product business.
+These are early-stage browser tools, not production SaaS subscriptions. Product data is stored locally in the user's browser unless a product page explicitly says otherwise. QuoteMaker now also has a public bilingual product page and a download page that builds a standalone English/Russian ZIP package in the visitor's browser. Automated Chromium regression tests pass for core workflows, PDF output, mobile layout and offline package use. The portfolio is still not a paid product business: no checkout, paid delivery or completed seller payout verification is connected.
 
 ## Sales and payments
-No payment processing, paid checkout, or automated customer delivery is currently connected. Gumroad has been selected for a possible first sales channel, but the product listing and payout verification must be completed before sales can be enabled. Kazakhstan seller/bank details must be used consistently during payment-provider onboarding.
+No payment processing, paid checkout, or automated paid customer delivery is currently connected. Gumroad is the leading first sales channel; its published documentation lists Kazakhstan bank payouts in KZT, but the user's account-level identity, tax and bank verification is not confirmed. Complete that verification and approve the listing, price and refund terms before enabling sales.
 
 ## Immediate completion priorities
 1. Audit the live website and all three prototypes on desktop and mobile.
