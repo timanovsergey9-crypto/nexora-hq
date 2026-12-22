@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [quotemaker-commercial-v1]
+    branches: [main, quotemaker-commercial-v1]
 
 jobs:
   validate-quotemaker:
