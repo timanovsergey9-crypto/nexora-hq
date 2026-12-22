@@ -1,7 +1,7 @@
 # NEXORA QuoteMaker — quick start
 
 1. Extract the downloaded ZIP archive.
-3. Read `LICENSE_BILINGUAL.md` for the usage terms (English and Russian).
+2. Read `LICENSE_BILINGUAL.md` for the usage terms (English and Russian).
 3. Open `QuoteMaker-EN.html` for English or `QuoteMaker-RU.html` for Russian in a modern desktop or mobile browser.
 4. Enter your business details once. They are remembered in the same browser on the same device.
 5. Create a proposal, add services and prices, and save a draft.
