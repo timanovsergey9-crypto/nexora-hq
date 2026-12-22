@@ -74,6 +74,10 @@ const cases = [
       assert.equal(await importPage.locator('.saveditem').count(), 1, item.language + ': imported proposal should appear');
       await importContext.close();
 
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('.saveditem [data-delete]').click();
+      assert.equal(await page.locator('.saveditem').count(), 0, item.language + ': deleting a draft should remove it');
+
       await page.emulateMedia({ media: 'print' });
       assert.equal(await page.evaluate(() => matchMedia('print').matches), true);
       assert.deepEqual(pageErrors, [], item.language + ': browser console should not contain page errors');
