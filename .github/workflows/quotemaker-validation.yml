@@ -21,6 +21,7 @@ jobs:
           files = [
               pathlib.Path("website/quotemaker/index.html"),
               pathlib.Path("website/ru/quotemaker/index.html"),
+              pathlib.Path("website/quotemaker/download/index.html"),
           ]
           for path in files:
               html = path.read_text(encoding="utf-8")
