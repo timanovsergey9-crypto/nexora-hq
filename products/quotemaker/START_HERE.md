@@ -1,11 +1,12 @@
 # NEXORA QuoteMaker — quick start
 
 1. Extract the downloaded ZIP archive.
-2. Open `QuoteMaker-EN.html` for English or `QuoteMaker-RU.html` for Russian in a modern desktop or mobile browser.
-3. Enter your business details once. They are remembered in the same browser on the same device.
-4. Create a proposal, add services and prices, and save a draft.
-5. Use the browser's **Print / Save PDF** option to create a shareable document.
-6. Export a JSON backup regularly. Import that backup if you need to restore or move saved proposals.
+3. Read `LICENSE_BILINGUAL.md` for the usage terms (English and Russian).
+3. Open `QuoteMaker-EN.html` for English or `QuoteMaker-RU.html` for Russian in a modern desktop or mobile browser.
+4. Enter your business details once. They are remembered in the same browser on the same device.
+5. Create a proposal, add services and prices, and save a draft.
+6. Use the browser's **Print / Save PDF** option to create a shareable document.
+7. Export a JSON backup regularly. Import that backup if you need to restore or move saved proposals.
 
 ## Important
 - This is a lightweight beta utility, not a hosted SaaS product.
