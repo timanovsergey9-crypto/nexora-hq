@@ -1,5 +1,11 @@
 # NEXORA QuoteMaker — quick start
 
+Product information: English https://nexora-hq.eda123.workers.dev/quotemaker/product/ · Русский https://nexora-hq.eda123.workers.dev/ru/quotemaker/product/
+
+Try the live browser demo: English https://nexora-hq.eda123.workers.dev/quotemaker/ · Русский https://nexora-hq.eda123.workers.dev/ru/quotemaker/
+
+Support: nexoraoff01@gmail.com
+
 1. Extract the downloaded ZIP archive.
 2. Read `LICENSE_BILINGUAL.md` for the usage terms (English and Russian).
 3. Open `QuoteMaker-EN.html` for English or `QuoteMaker-RU.html` for Russian in a modern desktop or mobile browser.
