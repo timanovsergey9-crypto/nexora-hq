@@ -1,0 +1,29 @@
+NEXORA QUOTEMAKER — PERSONAL AND BUSINESS USE LICENSE
+
+Copyright (c) 2026 NEXORA. All rights reserved.
+
+1. License grant
+A lawful purchaser receives a non-exclusive, non-transferable license to use QuoteMaker for personal or internal business purposes.
+
+2. Restrictions
+You may not resell, redistribute, sublicense, publish, share, or commercially repackage the application or its source files as a standalone product. You may not remove copyright notices, claim authorship, or use NEXORA names or marks without written permission.
+
+3. Client work
+You may create proposals for your own clients and use, print and share the documents you create. You remain responsible for their accuracy and content.
+
+4. No professional advice
+QuoteMaker is a document-preparation aid only. It does not provide accounting, tax, legal, financial or payment services. You must check calculations, tax rules, contractual terms and local requirements.
+
+5. Data and backups
+Proposal data is stored locally in your browser. You are responsible for device security and independent backups.
+
+6. Disclaimer
+The application is provided as is to the maximum extent permitted by applicable law. No guarantee is made that it will be uninterrupted, error-free or suitable for a particular purpose. Liability is limited to the extent permitted by law.
+
+7. Termination
+This license terminates automatically if you materially breach its restrictions. Upon termination, stop using and delete copies of the application.
+
+8. Contact
+License questions: nexoraoff01@gmail.com
+
+This license does not override mandatory consumer rights under applicable law.
