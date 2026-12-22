@@ -32,7 +32,8 @@ Test a one-time price around US$9.99 for the bilingual package. Do not treat thi
 ## Launch requirements
 - Pass automated browser tests for both languages, calculations, local persistence, draft editing, backup import/export and print mode.
 - Manually inspect print/PDF output and mobile layout in real browsers.
-- Prepare the downloadable package and a plain-language license.
+- [x] Prepare the downloadable package and a bilingual plain-language license draft.
+- Include `LICENSE_BILINGUAL.md` in every downloadable package; review legal details before paid launch.
 - Confirm the seller's payout account and marketplace eligibility before publishing a paid listing.
 - Publish only after owner approval. Do not use unsolicited cold outreach; use voluntary feedback and public launch posts.
 
