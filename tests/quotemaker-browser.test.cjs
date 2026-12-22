@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
 const cases = [
@@ -140,6 +141,28 @@ const cases = [
       await context.close();
       console.log('PASS ' + item.language + ': 375px mobile layout and print stylesheet');
     }
+
+    // Verify the public download page produces a valid bilingual ZIP with all customer files.
+    const packageContext = await browser.newContext({ acceptDownloads: true });
+    const packagePage = await packageContext.newPage();
+    const packageErrors = [];
+    packagePage.on('pageerror', error => packageErrors.push(error.message));
+    await packagePage.goto('http://127.0.0.1:4173/quotemaker/download/');
+    const packageDownloadPromise = packagePage.waitForEvent('download');
+    await packagePage.locator('#download').click();
+    const packageDownload = await packageDownloadPromise;
+    const packagePath = path.join(tempDir, 'NEXORA-QuoteMaker-Bilingual-v1.0.zip');
+    await packageDownload.saveAs(packagePath);
+    const archiveFiles = execFileSync('unzip', ['-Z1', packagePath], { encoding: 'utf8' }).trim().split(/\\r?\\n/);
+    for (const required of ['QuoteMaker-EN.html','QuoteMaker-RU.html','START_HERE.md','USER_GUIDE_EN.md','USER_GUIDE_RU.md','LICENSE_BILINGUAL.md']) {
+      assert.ok(archiveFiles.includes(required), 'download ZIP should contain ' + required);
+    }
+    const bundledRussian = execFileSync('unzip', ['-p', packagePath, 'QuoteMaker-RU.html'], { encoding: 'utf8' });
+    assert.ok(bundledRussian.includes('lang="ru"'), 'ZIP should include the Russian app');
+    assert.deepEqual(packageErrors, [], 'download page should not produce browser errors');
+    await packageContext.close();
+    console.log('PASS package: valid ZIP with both app languages, quick start, guides and license');
+
   } finally {
     await browser.close();
     await fs.rm(tempDir, { recursive: true, force: true });
