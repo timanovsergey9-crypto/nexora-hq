@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b18">
+<title>NEXORA — Build Smarter. Work Better.</title>
+<meta name="description" content="NEXORA digital tools that help businesses work smarter.">
+<style>
+:root{color-scheme:dark;--cyan:#48d8ff;--blue:#477cff;--ink:#070b18}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f5f9ff}
+body{background:radial-gradient(ellipse at 50% 42%,#102b50 0%,#09152b 42%,#050812 100%)}
+#stars{position:fixed;inset:0;width:100%;height:100%;opacity:.8}
+.grid{position:fixed;inset:-30%;background-image:linear-gradient(#5fcaff12 1px,transparent 1px),linear-gradient(90deg,#5fcaff12 1px,transparent 1px);background-size:54px 54px;transform:perspective(650px) rotateX(63deg) translateY(28%);mask-image:linear-gradient(transparent,#000 22%,#000 80%,transparent);animation:gridmove 18s linear infinite}
+@keyframes gridmove{to{background-position:0 54px,54px 0}}
+.glow{position:fixed;width:65vw;height:65vw;max-width:760px;max-height:760px;left:50%;top:48%;transform:translate(-50%,-50%);border-radius:50%;background:#167fff22;filter:blur(75px);animation:pulse 4s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:translate(-50%,-50%) scale(1.22);opacity:.65}}
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;text-align:center;padding:26px}
+.scene{position:absolute;width:min(900px,94vw);opacity:0;transform:translateY(25px) scale(.98);animation:scene 15s ease-in-out infinite}
+.s1{animation-delay:0s}.s2{animation-delay:5s}.s3{animation-delay:10s}
+@keyframes scene{0%,4%{opacity:0;transform:translateY(28px) scale(.98)}9%,27%{opacity:1;transform:translateY(0) scale(1)}33%,100%{opacity:0;transform:translateY(-20px) scale(1.02)}}
+.kicker{font-size:clamp(10px,1.5vw,14px);letter-spacing:.34em;text-transform:uppercase;color:#9bbbd8}
+.brand{font-size:clamp(58px,13vw,132px);font-weight:850;letter-spacing:-.075em;line-height:.95;background:linear-gradient(110deg,#fff 15%,#9eeaff 48%,#528aff 82%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 34px #2dbdff55)}
+.hq{margin-top:16px;letter-spacing:.55em;font-weight:700;color:var(--cyan);font-size:clamp(13px,2vw,20px)}
+.rule{height:2px;width:min(370px,65vw);margin:28px auto;background:linear-gradient(90deg,transparent,var(--cyan),var(--blue),transparent);box-shadow:0 0 20px #37caff}
+.tag{font-size:clamp(14px,2.4vw,23px);letter-spacing:.16em;color:#d4e7f8}
+.headline{font-size:clamp(35px,7vw,72px);line-height:1.04;font-weight:800;letter-spacing:-.045em;margin:0 0 18px}
+.headline span{display:block;color:var(--cyan);text-shadow:0 0 30px #1b9dff66}
+.sub{font-size:clamp(14px,2vw,19px);color:#aac2da;max-width:610px;margin:0 auto;line-height:1.6}
+.cards{display:flex;justify-content:center;gap:14px;margin:34px auto 0;max-width:780px}
+.card{flex:1;min-width:0;text-align:left;padding:22px 20px;border:1px solid #54cfff55;border-radius:18px;background:linear-gradient(145deg,#153253d9,#09172bd9);box-shadow:0 18px 60px #0005,inset 0 1px #ffffff18;backdrop-filter:blur(12px);animation:float 4s ease-in-out infinite}
+.card:nth-child(2){animation-delay:-2s}
+@keyframes float{50%{transform:translateY(-9px)}}
+.icon{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#36d9ff,#426dff);display:grid;place-items:center;font-weight:900;color:#061020;margin-bottom:16px}
+.card b{font-size:clamp(12px,1.8vw,17px);letter-spacing:.04em}
+.card p{font-size:clamp(11px,1.45vw,14px);color:#9fb9d2;line-height:1.45;margin:8px 0 0}
+.cta{display:inline-block;margin-top:30px;padding:14px 28px;border:1px solid #5bdcffaa;border-radius:999px;background:linear-gradient(100deg,#123d66,#15336c);box-shadow:0 0 35px #159fff44;color:#fff;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.17em}
+.progress{position:fixed;z-index:5;left:7%;right:7%;bottom:22px;height:2px;background:#ffffff20}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));animation:progress 15s linear infinite}
+@keyframes progress{to{width:100%}}
+.controls{position:fixed;z-index:8;right:18px;top:16px;display:flex;gap:8px}
+.controls button{border:1px solid #9bdfff55;border-radius:99px;background:#07172bcc;color:#dff7ff;padding:9px 13px;font-size:11px;letter-spacing:.08em}
+@media(max-width:560px){.cards{flex-direction:column;max-width:330px;margin-top:22px;gap:10px}.card{padding:14px 16px}.icon{width:30px;height:30px;margin-bottom:8px}.card p{margin-top:4px}.s2 .headline{font-size:38px}.s2 .sub{font-size:13px}.s3 .brand{font-size:65px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:30s!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas><div class="grid"></div><div class="glow"></div>
+<div class="controls"><button id="restart" type="button">REPLAY ↻</button><button id="fullscreen" type="button">FULL SCREEN ⛶</button></div>
+<main aria-label="NEXORA animated advertisement">
+<section class="scene s1"><div class="kicker">A smarter way to work</div><div class="brand">NEXORA</div><div class="hq">DIGITAL TOOLS</div><div class="rule"></div><div class="tag">BUILD SMARTER. WORK BETTER.</div></section>
+<section class="scene s2"><div class="kicker">Less busywork. More progress.</div><h1 class="headline">WORK SMARTER.<span>MOVE FASTER.</span></h1><p class="sub">Practical digital tools designed to bring clarity and control to everyday business.</p><div class="cards"><article class="card"><div class="icon">Q</div><b>QUOTEMAKER</b><p>Create clear, professional quotes for your clients.</p></article><article class="card"><div class="icon">✓</div><b>INVOICE CONTROL</b><p>Keep invoices and payments organised in one place.</p></article></div></section>
+<section class="scene s3"><div class="kicker">Your next step starts here</div><div class="brand">NEXORA</div><div class="rule"></div><h2 class="headline"><span>Build Smarter.</span>Work Better.</h2><p class="sub">Digital tools for people building what comes next.</p><a class="cta" href="https://nexora-hq.eda123.workers.dev/" target="_blank" rel="noopener">DISCOVER NEXORA HQ ↗</a></section>
+</main>
+<div class="progress"><i></i></div>
+<script>
+const c=document.getElementById('stars'),ctx=c.getContext('2d');let pts=[];
+function size(){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);pts=Array.from({length:100},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.5+.3,v:Math.random()*.35+.08,a:Math.random()*.6+.2}))}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of pts){p.y-=p.v;if(p.y<0){p.y=innerHeight;p.x=Math.random()*innerWidth}ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(151,220,255,'+p.a+')';ctx.fill()}requestAnimationFrame(draw)}
+addEventListener('resize',size);size();draw();
+document.getElementById('restart').onclick=()=>{document.querySelectorAll('.scene,.progress i').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});};
+document.getElementById('fullscreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+</script>
+</body></html>
