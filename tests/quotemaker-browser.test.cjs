@@ -159,6 +159,24 @@ const cases = [
     }
     const bundledRussian = execFileSync('unzip', ['-p', packagePath, 'QuoteMaker-RU.html'], { encoding: 'utf8' });
     assert.ok(bundledRussian.includes('lang="ru"'), 'ZIP should include the Russian app');
+    const extractDir = path.join(tempDir, 'extracted-package');
+    execFileSync('unzip', ['-q', packagePath, '-d', extractDir]);
+    for (const [file, language] of [['QuoteMaker-EN.html', 'en'], ['QuoteMaker-RU.html', 'ru']]) {
+      const extractedContext = await browser.newContext();
+      const extractedPage = await extractedContext.newPage();
+      await extractedPage.goto(pathToFileURL(path.join(extractDir, file)).href);
+      await extractedPage.locator('#client').fill('Package test');
+      await extractedPage.locator('#rows .itemdesc').first().fill('Test service');
+      await extractedPage.locator('#rows .rate').first().fill('45');
+      await extractedPage.locator('#save').click();
+      assert.equal(await extractedPage.locator('.saveditem').count(), 1, language + ': extracted app should save a proposal');
+      await extractedPage.reload();
+      assert.equal(await extractedPage.locator('.saveditem').count(), 1, language + ': extracted app should persist the proposal');
+      await extractedContext.close();
+    }
+    await packagePage.goto('http://127.0.0.1:4173/quotemaker/download/?lang=ru');
+    assert.equal(await packagePage.locator('#heading').innerText(), 'QuoteMaker — готов к работе.');
+    assert.equal(await packagePage.locator('#download').innerText(), 'Собрать и скачать ZIP');
     assert.deepEqual(packageErrors, [], 'download page should not produce browser errors');
     await packageContext.close();
     console.log('PASS package: valid ZIP with both app languages, quick start, guides and license');
