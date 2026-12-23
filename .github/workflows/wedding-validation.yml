@@ -27,7 +27,7 @@ jobs:
                       raise SystemExit(f"{name}: missing {item}")
               print(f"Backup controls OK: {name}")
           js = pathlib.Path("website/js/wedding.js").read_text(encoding="utf-8")
-          for item in ['function import', 'JSON.parse', 'data.tasks', 'data.budget', 'data.guests', 'data.vendors', 'data.schedule']:
+          for item in ['reader.onload', 'JSON.parse', 'data.tasks', 'data.budget', 'data.guests', 'data.vendors', 'data.schedule']:
               if item not in js:
                   raise SystemExit(f"Wedding backup validation missing: {item}")
           print("Wedding backup validation logic OK")
