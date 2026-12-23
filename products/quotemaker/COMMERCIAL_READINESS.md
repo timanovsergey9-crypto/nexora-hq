@@ -31,8 +31,11 @@ Public download page: https://nexora-hq.eda123.workers.dev/quotemaker/download/ 
 ## Initial audience
 Freelancers and solo service providers who regularly send small project estimates: web/design studios, developers, marketers, consultants and independent creative professionals.
 
-## Pricing hypothesis — not validated
-Test a one-time price around US$9.99 for the bilingual package. This is only a hypothesis; willingness to pay has not been validated. Gather voluntary feedback before treating the price as established.
+## Temporary checkout test price — owner requested
+The owner requested a temporary price of **US$0.01** to inspect the checkout flow. This is a test setting only, not the intended launch price and not approval to make a purchase. Do not complete a real charge or buy the product on the owner's behalf. The actual checkout must be inspected up to the final confirmation step without submitting payment. A zero-cost test purchase has not been verified for this seller account.
+
+## Launch pricing — not decided
+The earlier US$9.99 figure was only a hypothesis and is not an approved price. Set a public launch price only after the owner reviews the listing and confirms it.
 
 ## Launch requirements
 - [x] Automated browser tests for both languages, calculations, local persistence, draft editing and deletion, backup import/export, print/PDF output, mobile layout, ZIP integrity and offline use of both extracted app files.
