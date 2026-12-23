@@ -42,6 +42,18 @@ jobs:
               print(f"Backup controls and currency validation OK: {name}")
           PY
 
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Run Invoice Control browser regression
+        run: |
+          python3 -m http.server 4173 --directory website >/tmp/invoice-control-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/invoice-control/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/invoice-control-browser.test.cjs
       - name: Build bilingual offline package
         run: |
           mkdir -p dist/invoice-control
