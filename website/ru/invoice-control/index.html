@@ -40,7 +40,7 @@ footer{max-width:1120px;margin:0 auto;padding:8px 18px 34px;color:var(--muted);f
 <div class="field"><label for="due">Срок оплаты *</label><input id="due" type="date" required></div>
 <div class="field wide"><label for="email">Email клиента (необязательно)</label><input id="email" type="email" maxlength="120" placeholder="billing@example.com"></div>
 <div class="form-actions"><button class="primary" type="submit" id="saveBtn">Сохранить счёт</button><button class="secondary" type="button" id="cancelEdit" hidden>Отменить редактирование</button></div>
-</div></form><p class="note">Данные хранятся только в этом браузере на этом устройстве. Регулярно экспортируйте резервную копию CSV. Инструмент не отправляет письма и не принимает платежи.</p>
+</div></form><p class="note">Данные хранятся только в этом браузере на этом устройстве. Регулярно скачивайте CSV или резервную копию JSON. Функция восстановления поможет перенести записи на другое устройство. Инструмент не отправляет письма и не принимает платежи.</p>
 </section>
 <section class="panel">
 <div class="panel-head"><h2>Ваши счета</h2><div class="toolbar"><select id="filter" aria-label="Filter invoices"><option value="all">Все счета</option><option value="unpaid">Не оплачено</option><option value="overdue">Просрочено</option><option value="paid">Оплачено</option></select><button class="secondary small" id="exportBtn">Экспорт CSV</button><button class="secondary small" id="backupBtn" type="button">Скачать копию</button><button class="secondary small" id="importBtn" type="button">Восстановить копию</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div>
