@@ -41,3 +41,17 @@ jobs:
                   raise SystemExit(f"{name}: imported currency validation missing")
               print(f"Backup controls and currency validation OK: {name}")
           PY
+
+      - name: Build bilingual offline package
+        run: |
+          mkdir -p dist/invoice-control
+          cp website/invoice-control/index.html dist/invoice-control/Invoice-Control-EN.html
+          cp website/ru/invoice-control/index.html dist/invoice-control/Invoice-Control-RU.html
+          cp products/invoice-control/START_HERE.md products/invoice-control/USER_GUIDE_EN.md products/invoice-control/USER_GUIDE_RU.md products/invoice-control/LICENSE_BILINGUAL.md dist/invoice-control/
+          (cd dist && zip -qr ../NEXORA-Invoice-Control-Beta.zip invoice-control)
+      - name: Upload Invoice Control package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-invoice-control-beta-package
+          path: NEXORA-Invoice-Control-Beta.zip
+          retention-days: 30
