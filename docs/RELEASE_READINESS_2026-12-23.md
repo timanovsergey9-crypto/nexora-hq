@@ -23,6 +23,10 @@ These are automated repository/browser checks, not independent security, legal, 
 | Invoice Control | JavaScript syntax, backup controls/logic, currency handling and browser regression workflow passed | Final manual EN/RU journey and device review; genuine screenshots; sales terms; seller/payout setup; payment and delivery test |
 | NEXORA Wedding | JavaScript syntax, backup controls/logic and browser restore journey workflow passed | Final manual EN/RU journey and device review; genuine screenshots; sales terms; seller/payout setup; payment and delivery test |
 
+## Downloadable beta packages
+
+A GitHub Actions workflow now builds bilingual ZIP packages for Invoice Control and NEXORA Wedding, including their guides and draft licenses. Wedding's package includes its local CSS and JavaScript assets. The workflow verifies archive integrity and required files before publishing temporary build artifacts. These are beta review packages, not marketplace-approved releases. QuoteMaker's separate bilingual package workflow also passed on commit `e05af3abeeed5252697536034e87cb87cb97fd3a` (run [51406875302](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51406875302)).
+
 ## Product limitations that must be disclosed
 
 All three are browser-based tools, not production SaaS subscriptions. Do not promise user accounts, cloud sync, server-side storage, team collaboration, payment collection, email sending, or integrations unless a feature is separately implemented and verified. Users should be told where their data is stored and how to back it up.
