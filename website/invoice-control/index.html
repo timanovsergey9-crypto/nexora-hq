@@ -40,7 +40,7 @@ footer{max-width:1120px;margin:0 auto;padding:8px 18px 34px;color:var(--muted);f
 <div class="field"><label for="due">Due date *</label><input id="due" type="date" required></div>
 <div class="field wide"><label for="email">Client email (optional)</label><input id="email" type="email" maxlength="120" placeholder="billing@example.com"></div>
 <div class="form-actions"><button class="primary" type="submit" id="saveBtn">Save invoice</button><button class="secondary" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
-</div></form><p class="note">Data stays in this browser on this device. Export a backup CSV regularly. This tool does not send emails or collect payments.</p>
+</div></form><p class="note">Data stays in this browser on this device. Export a CSV file or JSON backup regularly. Use Import backup to restore your records on another device. This tool does not send emails or collect payments.</p>
 </section>
 <section class="panel">
 <div class="panel-head"><h2>Your invoices</h2><div class="toolbar"><select id="filter" aria-label="Filter invoices"><option value="all">All invoices</option><option value="unpaid">Unpaid</option><option value="overdue">Overdue</option><option value="paid">Paid</option></select><button class="secondary small" id="exportBtn">Export CSV</button><button class="secondary small" id="backupBtn" type="button">Export backup</button><button class="secondary small" id="importBtn" type="button">Import backup</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div>
