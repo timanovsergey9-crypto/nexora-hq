@@ -1,0 +1,80 @@
+name: Build bilingual product packages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-product-packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Invoice Control package
+        run: |
+          mkdir -p dist/invoice-control
+          cp website/invoice-control/index.html dist/invoice-control/Invoice-Control-EN.html
+          cp website/ru/invoice-control/index.html dist/invoice-control/Invoice-Control-RU.html
+          cp products/invoice-control/START_HERE.md dist/invoice-control/
+          cp products/invoice-control/USER_GUIDE_EN.md dist/invoice-control/
+          cp products/invoice-control/USER_GUIDE_RU.md dist/invoice-control/
+          cp products/invoice-control/LICENSE_BILINGUAL.md dist/invoice-control/
+          (cd dist && zip -qr ../NEXORA-Invoice-Control-Beta.zip invoice-control)
+      - name: Build Wedding package with local assets
+        run: |
+          mkdir -p dist/wedding/assets
+          python3 - <<'PY'
+          from pathlib import Path
+          pairs = [
+              ("website/wedding/index.html", "dist/wedding/Wedding-EN.html"),
+              ("website/ru/wedding/index.html", "dist/wedding/Wedding-RU.html"),
+          ]
+          for source, target in pairs:
+              html = Path(source).read_text(encoding="utf-8")
+              html = html.replace("/css/wedding.css?v=3", "assets/wedding.css")
+              html = html.replace("/js/wedding.js?v=3", "assets/wedding.js")
+              Path(target).write_text(html, encoding="utf-8")
+          PY
+          cp website/css/wedding.css dist/wedding/assets/wedding.css
+          cp website/js/wedding.js dist/wedding/assets/wedding.js
+          cp products/wedding/START_HERE.md dist/wedding/
+          cp products/wedding/USER_GUIDE_EN.md dist/wedding/
+          cp products/wedding/USER_GUIDE_RU.md dist/wedding/
+          cp products/wedding/LICENSE_BILINGUAL.md dist/wedding/
+          (cd dist && zip -qr ../NEXORA-Wedding-Beta.zip wedding)
+      - name: Verify package archives
+        run: |
+          unzip -t NEXORA-Invoice-Control-Beta.zip
+          unzip -t NEXORA-Wedding-Beta.zip
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          checks = {
+              "NEXORA-Invoice-Control-Beta.zip": [
+                  "invoice-control/Invoice-Control-EN.html",
+                  "invoice-control/Invoice-Control-RU.html",
+                  "invoice-control/LICENSE_BILINGUAL.md",
+              ],
+              "NEXORA-Wedding-Beta.zip": [
+                  "wedding/Wedding-EN.html",
+                  "wedding/Wedding-RU.html",
+                  "wedding/assets/wedding.css",
+                  "wedding/assets/wedding.js",
+                  "wedding/LICENSE_BILINGUAL.md",
+              ],
+          }
+          for archive, required in checks.items():
+              with ZipFile(archive) as z:
+                  missing = [name for name in required if name not in z.namelist()]
+                  if missing:
+                      raise SystemExit(f"{archive}: missing {missing}")
+              print(f"Package contents OK: {archive}")
+          PY
+      - name: Upload beta packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-invoice-wedding-beta-packages
+          path: |
+            NEXORA-Invoice-Control-Beta.zip
+            NEXORA-Wedding-Beta.zip
+          retention-days: 30
