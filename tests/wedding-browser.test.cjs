@@ -1,12 +1,13 @@
-const { test, expect } = require('@playwright/test');
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
 
-test('NEXORA Wedding: save planner entries and restore backup', async ({ page }) => {
+(async () => { const browser = await chromium.launch({ headless: true }); const page = await browser.newPage(); try {
   await page.goto('http://127.0.0.1:4174/wedding/');
   await page.locator('#weddingDate').fill('2099-06-20');
   await page.locator('#taskInput').fill('Book the venue');
   await page.locator('#taskDue').fill('2099-01-15');
   await page.locator('#taskForm button[type="submit"]').click();
-  await expect(page.locator('#taskList')).toContainText('Book the venue');
+  assert.match(await page.locator('#taskList').innerText(), /Book the venue/);
 
   const backup = await page.evaluate(() => ({
     format: 'nexora-wedding', version: 1, exportedAt: new Date().toISOString(),
@@ -22,10 +23,10 @@ test('NEXORA Wedding: save planner entries and restore backup', async ({ page })
     name: 'wedding-backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(backup))
   });
-  await expect(page.locator('#taskList')).toContainText('Confirm photographer');
-  await expect(page.locator('#budgetList')).toContainText('Venue');
-  await expect(page.locator('#guestList')).toContainText('Alex');
-  await expect(page.locator('#vendorList')).toContainText('Studio');
-  await expect(page.locator('#scheduleList')).toContainText('Ceremony');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nexora_wedding_v1')).tasks.length)).toBe(1);
-});
+  assert.match(await page.locator('#taskList').innerText(), /Confirm photographer/);
+  assert.match(await page.locator('#budgetList').innerText(), /Venue/);
+  assert.match(await page.locator('#guestList').innerText(), /Alex/);
+  assert.match(await page.locator('#vendorList').innerText(), /Studio/);
+  assert.match(await page.locator('#scheduleList').innerText(), /Ceremony/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nexora_wedding_v1')).tasks.length), 1);
+  console.log('Wedding browser regression passed'); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exit(1); });
