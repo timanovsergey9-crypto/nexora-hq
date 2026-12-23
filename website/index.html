@@ -92,7 +92,7 @@
             <input id="feedbackEmail" name="email" type="email" required maxlength="160" placeholder="you@example.com">
             <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px">
             <button class="button button-light" type="submit">Send message ↗</button>
-            <p class="form-hint" id="feedbackStatus" role="status" aria-live="polite">Your email app will open with the message prepared. Press Send there to contact us.</p>
+            <p class="form-hint" id="feedbackStatus" role="status" aria-live="polite">Your message will be sent securely to the NEXORA team.</p>
           </form>
         </div><div class="contact-side"><span class="contact-side-mark">N</span><p>Real feedback helps us build better products.</p></div></div>
     </section>
@@ -100,21 +100,38 @@
   <footer class="footer"><div class="container footer-main"><a class="brand" href="/"><span class="brand-symbol">N</span><span>NEXORA</span></a><p>Independent digital products, built around real needs.</p><nav aria-label="Legal"><a href="mailto:nexoraoff01@gmail.com">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/timanovsergey9-crypto/nexora-hq" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></div><div class="container footer-bottom"><span>© <span id="year"></span> NEXORA. All rights reserved.</span><span>Independent digital product studio</span></div></footer>
   <script src="/js/main.js" defer></script>
   <script>
-document.addEventListener("DOMContentLoaded",()=>{
- const form=document.getElementById("feedbackForm"); if(!form)return;
- form.addEventListener("submit",event=>{
-  event.preventDefault();
-  if(!form.reportValidity())return;
-  const name=document.getElementById("feedbackName").value.trim();
-  const email=document.getElementById("feedbackEmail").value.trim();
-  const topic=document.getElementById("feedbackType").value;
-  const message=document.getElementById("feedbackMessage").value.trim();
-  const status=document.getElementById("feedbackStatus");
-  const subject="NEXORA — "+topic;
-  const body=["Name: "+name,"Reply email: "+email,"Topic: "+topic,"","Message:",message].join("\n");
-  status.textContent="Opening your email app. Please press Send there to deliver the message.";
-  window.location.href="mailto:nexoraoff01@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
- });
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("feedbackForm");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const status = document.getElementById("feedbackStatus");
+    const button = form.querySelector('button[type="submit"]');
+    const originalButtonText = button.textContent;
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      topic: String(formData.get("topic") || "").trim(),
+      message: String(formData.get("message") || "").trim(),
+      _honey: String(formData.get("_honey") || "")
+    };
+    button.disabled = true;
+    status.textContent = "Sending your message…";
+    try {
+      const response = await fetch("/api/contact", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || "Send failed");
+      status.textContent = "Thank you. Your message has been sent to NEXORA.";
+      form.reset();
+    } catch (error) {
+      status.textContent = "We couldn't send your message. Please try again later or email nexoraoff01@gmail.com directly.";
+    } finally {
+      button.disabled = false;
+      button.textContent = originalButtonText;
+    }
+  });
 });
 </script>
 </body>
