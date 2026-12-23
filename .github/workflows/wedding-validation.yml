@@ -1,0 +1,34 @@
+name: NEXORA Wedding validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-wedding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check wedding planner JavaScript syntax
+        run: node --check website/js/wedding.js
+      - name: Check English and Russian backup controls
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for name in ["website/wedding/index.html", "website/ru/wedding/index.html"]:
+              html = pathlib.Path(name).read_text(encoding="utf-8")
+              for item in ['id="exportBtn"', 'id="importBtn"', 'id="backupFile"', 'id="resetBtn"']:
+                  if item not in html:
+                      raise SystemExit(f"{name}: missing {item}")
+              print(f"Backup controls OK: {name}")
+          js = pathlib.Path("website/js/wedding.js").read_text(encoding="utf-8")
+          for item in ['function import', 'JSON.parse', 'data.tasks', 'data.budget', 'data.guests', 'data.vendors', 'data.schedule']:
+              if item not in js:
+                  raise SystemExit(f"Wedding backup validation missing: {item}")
+          print("Wedding backup validation logic OK")
+          PY
