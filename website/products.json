@@ -9,7 +9,7 @@
   {
     "name": "Invoice Control",
     "category": "NEXORA Apps",
-    "description": "A simple private invoice tracker for freelancers and small businesses. Track due dates, overdue invoices, mark payments and prepare email reminders.",
+    "description": "A private invoice tracker for freelancers and small businesses. Track due dates and overdue invoices, mark payments, and export records as CSV or JSON backup. Data stays in your browser; no emails or payments are sent.",
     "status": "Free early-access prototype",
     "url": "invoice-control/"
   },
