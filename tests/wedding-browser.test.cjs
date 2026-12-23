@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
   await page.locator('#weddingDate').fill('2099-06-20');
   await page.locator('#taskInput').fill('Book the venue');
   await page.locator('#taskDue').fill('2099-01-15');
-  await page.locator('#taskForm button[type="submit"]').click();
+  await page.locator('#taskForm button.add-button').click();
   assert.match(await page.locator('#taskList').innerText(), /Book the venue/);
 
   const backup = await page.evaluate(() => ({
