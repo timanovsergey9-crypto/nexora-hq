@@ -37,6 +37,7 @@ const assert = require('node:assert/strict');
     name: 'invoice-backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(backup))
   });
+  await page.waitForFunction(() => document.querySelector('#rows').innerText.includes('Restored Client'));
   assert.match(await page.locator('#rows').innerText(), /Restored Client/);
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nexora_invoice_control_v1')).length), 1);
  console.log('Invoice Control browser regression passed'); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exit(1); });
