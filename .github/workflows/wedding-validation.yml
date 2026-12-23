@@ -32,3 +32,28 @@ jobs:
                   raise SystemExit(f"Wedding backup validation missing: {item}")
           print("Wedding backup validation logic OK")
           PY
+
+      - name: Build bilingual offline package
+        run: |
+          mkdir -p dist/wedding/ru dist/wedding/css dist/wedding/js
+          cp website/wedding/index.html dist/wedding/index.html
+          cp website/ru/wedding/index.html dist/wedding/ru/index.html
+          cp website/css/wedding.css dist/wedding/css/wedding.css
+          cp website/js/wedding.js dist/wedding/js/wedding.js
+          python3 - <<'PY'
+          from pathlib import Path
+          en = Path("dist/wedding/index.html")
+          en_text = en.read_text(encoding="utf-8").replace('href="/css/wedding.css', 'href="css/wedding.css').replace('src="/js/wedding.js', 'src="js/wedding.js')
+          en.write_text(en_text, encoding="utf-8")
+          ru = Path("dist/wedding/ru/index.html")
+          ru_text = ru.read_text(encoding="utf-8").replace('href="/css/wedding.css', 'href="../css/wedding.css').replace('src="/js/wedding.js', 'src="../js/wedding.js')
+          ru.write_text(ru_text, encoding="utf-8")
+          PY
+          cp products/wedding/START_HERE.md products/wedding/USER_GUIDE_EN.md products/wedding/USER_GUIDE_RU.md products/wedding/LICENSE_BILINGUAL.md dist/wedding/
+          (cd dist && zip -qr ../NEXORA-Wedding-Beta.zip wedding)
+      - name: Upload Wedding package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-wedding-beta-package
+          path: NEXORA-Wedding-Beta.zip
+          retention-days: 30
