@@ -23,6 +23,20 @@ These are automated repository/browser checks, not independent security, legal, 
 | Invoice Control | JavaScript syntax, backup controls/logic, currency handling and browser regression workflow passed | Final manual EN/RU journey and device review; genuine screenshots; sales terms; seller/payout setup; payment and delivery test |
 | NEXORA Wedding | JavaScript syntax, backup controls/logic and browser restore journey workflow passed | Final manual EN/RU journey and device review; genuine screenshots; sales terms; seller/payout setup; payment and delivery test |
 
+## Product information pages
+
+Dedicated English and Russian product pages are now in the repository for Invoice Control and NEXORA Wedding. The portfolio cards in both languages link to product information pages instead of dropping visitors directly into the apps. QuoteMaker already has its own EN/RU product pages. Each page explains the main use cases, local data storage, limitations and a link to try the browser prototype. These source changes are committed, but the live Cloudflare deployment has not yet been verified.
+
+## Latest automated checks
+
+On the portfolio update commit, the following checks completed successfully:
+
+- Invoice Control validation: [run 51415941947](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51415941947) — passed.
+- NEXORA Wedding validation: [run 51415941917](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51415941917) — passed.
+- QuoteMaker validation and bilingual package build: [run 51415941774](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51415941774) — passed.
+- Invoice Control + Wedding bilingual ZIP build: [run 51415941951](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51415941951) — passed.
+- Markdown check: [run 51415942091](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51415942091) — passed.
+
 ## Downloadable beta packages
 
 A GitHub Actions workflow now builds bilingual ZIP packages for Invoice Control and NEXORA Wedding, including their guides and draft licenses. Wedding's package includes its local CSS and JavaScript assets. The workflow verifies archive integrity and required files before publishing temporary build artifacts. These are beta review packages, not marketplace-approved releases. QuoteMaker's separate bilingual package workflow also passed on commit `e05af3abeeed5252697536034e87cb87cb97fd3a` (run [51406875302](https://github.com/timanovsergey9-crypto/nexora-hq/actions/runs/51406875302)).
