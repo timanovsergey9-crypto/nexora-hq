@@ -36,7 +36,7 @@ jobs:
       - name: Install Playwright Chromium
         run: |
           npm install --no-save --no-package-lock playwright@1.58.2
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Run Wedding browser regression
         run: |
           python3 -m http.server 4174 --directory website >/tmp/wedding-server.log 2>&1 &
