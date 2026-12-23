@@ -23,6 +23,7 @@ const assert = require('node:assert/strict');
     name: 'wedding-backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(backup))
   });
+  await page.waitForFunction(() => document.querySelector('#taskList').innerText.includes('Confirm photographer'));
   assert.match(await page.locator('#taskList').innerText(), /Confirm photographer/);
   assert.match(await page.locator('#budgetList').innerText(), /Venue/);
   assert.match(await page.locator('#guestList').innerText(), /Alex/);
