@@ -1,0 +1,43 @@
+name: Invoice Control validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate-invoice-control:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check embedded JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          for name in ["website/invoice-control/index.html", "website/ru/invoice-control/index.html"]:
+              html = pathlib.Path(name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+              if len(scripts) != 1:
+                  raise SystemExit(f"{name}: expected one inline script, found {len(scripts)}")
+              pathlib.Path("/tmp/invoice-control-check.js").write_text(scripts[0], encoding="utf-8")
+              subprocess.run(["node", "--check", "/tmp/invoice-control-check.js"], check=True)
+              print(f"JavaScript syntax OK: {name}")
+          PY
+      - name: Check backup and currency safeguards
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          for name in ["website/invoice-control/index.html", "website/ru/invoice-control/index.html"]:
+              html = pathlib.Path(name).read_text(encoding="utf-8")
+              required = ['id="backupBtn"', 'id="importBtn"', 'id="backupFile"', "function exportBackup()", "function importBackup(file)", "moneyBy"]
+              missing = [item for item in required if item not in html]
+              if missing:
+                  raise SystemExit(f"{name}: missing required feature: {missing}")
+              if "['USD','EUR','GBP','CAD','AUD'].includes" not in html:
+                  raise SystemExit(f"{name}: imported currency validation missing")
+              print(f"Backup controls and currency validation OK: {name}")
+          PY
