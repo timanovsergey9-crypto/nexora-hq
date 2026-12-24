@@ -12,10 +12,12 @@ Do not publish a paid listing until all required checks are complete.
 
 ## Sales page
 - [x] Describe it accurately as a browser-based proposal builder, not accounting software.
-- [ ] Add genuine screenshots and a demonstration.
+- [x] Link the existing live browser demo from the product page.
+- [ ] Capture genuine screenshots from the actual app on desktop and mobile, then add them to the sales page. The current hero visual is explicitly illustrative, not a product screenshot.
 - [x] Explain local-only storage and backup responsibility before purchase.
 - [x] State languages, currencies, requirements and limitations.
-- [ ] Display license, support, refund policy and seller information required by platform and law.
+- [x] Publish draft license, draft refund policy and support contact links.
+- [ ] Complete seller identity and jurisdiction-specific legal review before paid sales.
 - [ ] Set price after reviewing comparable products and fees.
 
 ## Payments and delivery
@@ -25,4 +27,4 @@ Do not publish a paid listing until all required checks are complete.
 - [ ] Upload the final ZIP and verify automatic delivery.
 - [ ] Complete a test purchase if supported.
 
-Paid publication is NOT READY until end-to-end payment and delivery are verified. Never claim an integration before testing it.
+Paid publication is NOT READY until genuine product screenshots are added, seller identity and legal terms are reviewed, and end-to-end payment and delivery are verified. Never claim an integration before testing it.
