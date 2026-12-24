@@ -4,7 +4,9 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 
 ## Current MVP
 - Product/model label for a comparison.
+- Free-text product search label: users can compare any kind of product rather than being restricted to predefined categories.
 - Manually add store offers and product links.
+- Filter saved offers by store name, minimum/maximum price, seller rating and whether delivery/fees are known; sort by price only when currencies match and all costs are known, or by seller rating.
 - Calculate item price + delivery + additional fees/taxes.
 - Capture brand, exact model number, variant/configuration, delivery destination, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
 - Clearly label offers as user-entered and not independently verified.
@@ -44,4 +46,4 @@ Barcode recall checks use the ProductGuru consumer recall dataset API (`https://
 GitHub Actions runs dependency-free Node.js regression checks for JavaScript syntax, safe text rendering, import validation and conservative offer ranking when Smart Shopping files change. These checks do not replace real-browser usability testing.
 
 ## Current limitations
-This is a comparison calculator, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
+This is a comparison calculator with user-controlled filters, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
