@@ -138,3 +138,78 @@ body{background:#050B18;color:#F5F8FF}
 .footer .brand-symbol{border-radius:0}
 ::selection{background:#126BFF;color:#fff}
 @media(max-width:650px){.hero{padding-top:68px}.nav{background:#07152d}.hero-art{margin-top:20px}}
+
+
+/* TIMANOV — cinematic motion layer: restrained, premium, mobile-safe */
+.hero{isolation:isolate}
+.hero:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+ background-image:linear-gradient(rgba(90,160,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,160,255,.07) 1px,transparent 1px);
+ background-size:58px 58px;
+ mask-image:linear-gradient(to bottom,black,transparent 88%);
+ animation:starGridDrift 34s linear infinite;
+}
+.hero:after{
+ content:"";position:absolute;inset:-30% -10%;z-index:-1;pointer-events:none;
+ background:conic-gradient(from 180deg at 72% 45%,transparent 0deg,rgba(18,107,255,.08) 42deg,transparent 95deg,rgba(39,200,255,.055) 150deg,transparent 220deg);
+ filter:blur(42px);animation:nebulaTurn 38s linear infinite;
+}
+.hero-glow{animation:glowBreathe 8s ease-in-out infinite alternate}
+.orbit-one{animation:orbitFloat 19s ease-in-out infinite}
+.orbit-two{animation:orbitFloatReverse 25s ease-in-out infinite}
+.art-core{animation:coreHover 6s ease-in-out infinite}
+.art-core:after{
+ content:"";position:absolute;inset:-14px;clip-path:inherit;
+ border:1px solid rgba(95,203,255,.34);filter:drop-shadow(0 0 15px rgba(39,200,255,.32));
+ animation:corePulse 4.5s ease-in-out infinite;
+}
+.float-card{animation:cardDrift 7s ease-in-out infinite}
+.card-bottom{animation-delay:-3.5s}
+.art-cross{animation:crossTwinkle 4s ease-in-out infinite}
+.button-primary{position:relative;overflow:hidden;isolation:isolate}
+.button-primary:before{
+ content:"";position:absolute;inset:-2px;z-index:-1;transform:translateX(-130%) skewX(-18deg);
+ width:65%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);
+ animation:buttonShine 7s ease-in-out infinite;
+}
+.product-card{position:relative;overflow:hidden;isolation:isolate}
+.product-card:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:radial-gradient(circle at var(--pointer-x,50%) var(--pointer-y,50%),rgba(39,200,255,.14),transparent 42%);
+ transition:opacity .35s ease;z-index:-1;
+}
+.product-card:hover:before{opacity:1}
+.product-card:after{
+ content:"";position:absolute;top:-120%;left:-45%;width:35%;height:340%;
+ transform:rotate(24deg);pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(160,218,255,.07),transparent);
+ transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.product-card:hover:after{transform:translateX(470%) rotate(24deg)}
+.nav .nav-cta{transition:background .25s ease,box-shadow .25s ease,border-color .25s ease}
+.nav .nav-cta:hover{background:rgba(18,107,255,.13);box-shadow:0 0 24px rgba(18,107,255,.16);border-color:#27C8FF}
+.brand-symbol{animation:logoHalo 5s ease-in-out infinite}
+.reveal-ready .reveal-on-scroll{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal-ready .reveal-on-scroll.is-visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.10s!important}.reveal-delay-2{transition-delay:.20s!important}.reveal-delay-3{transition-delay:.30s!important}
+@keyframes starGridDrift{from{background-position:0 0,0 0}to{background-position:58px 58px,-58px 58px}}
+@keyframes nebulaTurn{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.08)}}
+@keyframes glowBreathe{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}
+@keyframes orbitFloat{0%,100%{transform:rotate(-25deg) translateY(0)}50%{transform:rotate(-19deg) translateY(-12px)}}
+@keyframes orbitFloatReverse{0%,100%{transform:rotate(35deg) translateY(0)}50%{transform:rotate(29deg) translateY(10px)}}
+@keyframes coreHover{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+@keyframes corePulse{0%,100%{opacity:.32;transform:scale(.98)}50%{opacity:.85;transform:scale(1.045)}}
+@keyframes cardDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes crossTwinkle{0%,100%{opacity:.35;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.12) rotate(45deg)}}
+@keyframes buttonShine{0%,72%,100%{transform:translateX(-130%) skewX(-18deg)}86%{transform:translateX(280%) skewX(-18deg)}}
+@keyframes logoHalo{0%,100%{filter:drop-shadow(0 0 8px rgba(18,107,255,.24))}50%{filter:drop-shadow(0 0 17px rgba(39,200,255,.48))}}
+@media(max-width:650px){
+ .hero:before{background-size:42px 42px;opacity:.14}
+ .hero:after{filter:blur(55px)}
+ .float-card{animation-duration:9s}
+ .product-card:hover:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero:before,.hero:after,.hero-glow,.orbit-one,.orbit-two,.art-core,.art-core:after,.float-card,.art-cross,.button-primary:before,.brand-symbol{animation:none!important}
+ .reveal-ready .reveal-on-scroll{opacity:1;transform:none;transition:none}
+}
