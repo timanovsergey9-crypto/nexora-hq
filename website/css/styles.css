@@ -29,3 +29,42 @@
 .form-hint{grid-column:1/-1;margin:2px 0 0;color:rgba(255,255,255,.75);font-size:10px;line-height:1.6}
 .contact-side{display:none}
 @media(max-width:650px){.feedback-form{grid-template-columns:1fr}.feedback-form textarea,.feedback-form button,.form-hint{grid-column:1}.contact-email{font-size:16px}.nav .language-link{align-self:flex-start;margin:5px 0}}
+
+
+/* TIMANOV visual identity — graphite, platinum and electric teal */
+:root{--bg:#070b0e;--panel:#0d1519;--panel2:#111d22;--text:#f2f6f5;--muted:#a6b5b4;--soft:#718482;--line:rgba(167,205,198,.16);--violet:#8de0d1;--cyan:#a7f0df}
+body{background:#070b0e}
+.site-header{background:rgba(7,11,14,.91);border-bottom-color:rgba(141,224,209,.16)}
+.brand{font-size:18px;letter-spacing:.24em;gap:13px}
+.brand-symbol{width:39px;height:39px;border-radius:4px;border:1px solid #8de0d1;color:#c5fff1;background:linear-gradient(145deg,rgba(141,224,209,.2),rgba(141,224,209,.025));font-weight:800;box-shadow:0 0 22px rgba(141,224,209,.08)}
+.nav a:hover,.footer a:hover{color:#a7f0df}
+.nav .nav-cta{border-color:rgba(141,224,209,.4);border-radius:3px}
+.hero{background:radial-gradient(ellipse at 78% 40%,rgba(53,130,116,.2),transparent 38%),linear-gradient(180deg,#0b1518 0%,#070b0e 100%);padding-top:112px}
+.hero-glow{background:rgba(65,180,157,.12)}
+.eyebrow{color:#8de0d1;letter-spacing:.22em}
+.status-dot{background:#8de0d1;box-shadow:0 0 12px #8de0d1}
+.hero h1 span,.section h2 span{color:#8de0d1}
+.button{border-radius:3px}
+.button-primary{background:linear-gradient(110deg,#b5f5e8,#69cdb8);box-shadow:0 8px 30px rgba(77,190,166,.14)}
+.text-link{border-color:rgba(167,240,223,.4)}
+.hero-art{filter:saturate(.8)}
+.orbit{border-color:rgba(141,224,209,.22)}
+.art-core{border-radius:7px;width:180px;height:180px;border-color:rgba(141,224,209,.55);background:linear-gradient(145deg,rgba(27,65,59,.95),rgba(8,18,19,.98));box-shadow:0 0 85px rgba(65,180,157,.18),inset 0 0 35px rgba(141,224,209,.09)}
+.core-mark{font-size:76px;font-weight:650;color:#b8f5e8;text-shadow:0 0 30px rgba(141,224,209,.24)}
+.core-caption{color:#9ac8bf}
+.float-card{border-radius:4px;background:rgba(10,23,24,.92);border-color:rgba(141,224,209,.2)}
+.mini-icon,.mini-check{border-radius:4px;background:rgba(141,224,209,.13);color:#a7f0df}
+.hero-bottom{color:#7d9993}
+.products-section{background:#0a1114;border-color:rgba(141,224,209,.07)}
+.product-card,.loading-card{border-radius:5px;background:linear-gradient(145deg,#101d20,#0b1316);border-color:rgba(141,224,209,.15)}
+.product-card:hover{border-color:rgba(141,224,209,.6)}
+.product-icon{border-radius:5px;border-color:rgba(141,224,209,.3);background:rgba(141,224,209,.08);color:#a7f0df}
+.product-category,.product-link,.principle-no{color:#a7f0df}
+.principle{border-color:rgba(141,224,209,.14)}
+.about-panel{border-radius:5px;background:radial-gradient(ellipse at 0 0,rgba(65,180,157,.12),transparent 48%),#0d171a;border-color:rgba(141,224,209,.18)}
+.contact-strip{background:linear-gradient(105deg,#163d39,#164d50)}
+.button-light{border-radius:3px}
+.footer{background:#050809}
+.footer .brand-symbol{border-radius:4px}
+.contact-email{border-color:rgba(167,240,223,.6)}
+@media(max-width:650px){.hero{padding-top:68px}.nav{background:#0b1518}.hero-art{margin-top:20px}}
