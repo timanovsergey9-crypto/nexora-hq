@@ -1,10 +1,10 @@
 # NEXORA Trading Intelligence — Product Architecture
 
-Status: the free, read-only research beta is implemented in the repository. Current implementation includes external TradingView views for NASDAQ-100 and selected global markets; Binance Spot scanning and crypto heatmap; EMA/RSI/ATR calculations; confirmed market-structure context; simplified SCALPING / SMART MONEY / IPDA comparison; a cost-aware EMA20/EMA50 baseline backtest; local watchlist/preferences; CSV exports; privacy/terms disclosures; and GitHub Actions validation. The roadmap below describes future extensions, not existing features.
+Status: the free, read-only research beta is implemented in the repository. Current implementation includes an embedded TradingView Symbol Overview widget for NASDAQ-100 and selected global markets; Binance Spot scanning and crypto heatmap; EMA/RSI/ATR calculations; confirmed market-structure context; simplified SCALPING / SMART MONEY / IPDA comparison; a cost-aware EMA20/EMA50 baseline backtest; local watchlist/preferences; CSV exports; privacy/terms disclosures; and GitHub Actions validation. The roadmap below describes future extensions, not existing features.
 
 ## Current implementation boundaries
 
-- NDX, SPX, DJI, DXY, gold and oil currently appear through third-party TradingView widgets. They are not yet independently ingested or calculated by NEXORA, and are not inputs to the crypto strategy-context engines.
+- NDX, SPX, DJI, DXY, gold and oil are displayed in an embedded third-party TradingView Symbol Overview widget inside the terminal (no page redirect). They are not independently ingested or calculated by NEXORA, and are not inputs to the crypto strategy-context engines. Quote delays, exchange entitlements and availability are controlled by TradingView and the underlying venues; do not treat the widget as a verified execution feed.
 - Indicator, structure and baseline backtest calculations use public Binance Spot candles only.
 - Strategy labels are descriptive heuristics; the baseline EMA crossover is a research example, not a validated strategy.
 - Accounts, cloud-synced personal settings, subscriptions, alerts, private exchange connectivity and order execution are not implemented.
