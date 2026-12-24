@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA — терминал</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#090d16;color:#eef3ff;font:14px system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{display:flex;gap:6px;padding:8px}select,button{background:#152036;color:#fff;border:1px solid #2a3d55;border-radius:8px;font-size:15px;padding:8px;min-width:44px}select{flex:1}
+header{display:flex;gap:6px;padding:8px}select,button,header a{background:#152036;color:#fff;border:1px solid #2a3d55;border-radius:8px;font-size:15px;padding:8px;min-width:44px}select{flex:1}header a{text-decoration:none;text-align:center;font-size:20px;line-height:22px}
 #info{display:flex;justify-content:space-between;padding:0 10px;font-weight:700}small{color:#91a0b8;padding:4px 10px}canvas{width:100%;min-height:0;touch-action:none}#c{flex:1}.r{display:flex;justify-content:space-between;padding:0 10px;line-height:22px;font-size:14px}.now{background:#f5d76e;color:#111;font-weight:700}</style></head><body>
-<header><select id="s"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option></select><select id="t"><option>1m</option><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option></select><button id="o" aria-label="Отдалить">−</button><button id="i" aria-label="Приблизить">+</button></header>
+<header><a href="/ru/" aria-label="Назад на сайт">←</a><select id="s"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option></select><select id="t"><option>1m</option><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option></select><button id="o" aria-label="Отдалить">−</button><button id="i" aria-label="Приблизить">+</button></header>
 <div id="info"><span id="p">Загрузка…</span><span id="st"></span></div><canvas id="c"></canvas><small>Крупные заявки: цена и сумма. Исполненные или снятые пропадают.</small><div id="m"></div>
 <script>
 const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/';let K=[],B=null,busy=0,n=50,off=0,run=0;
