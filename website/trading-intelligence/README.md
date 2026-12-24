@@ -44,3 +44,5 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - Indicator controls support BTC, ETH, BNB, SOL and XRP against USDT, with 15m, 1h, 4h and 1d intervals. Selection is saved locally in the visitor's browser only.
 - Freshness limits vary by timeframe (30m, 2h, 8h and 48h respectively); these are display safeguards, not guarantees of exchange availability.
 - Automated Node.js unit tests run in GitHub Actions on changes to this product folder.
+
+- The main equity-market visual now includes a TradingView Advanced Chart for `NASDAQ:NDX` (the NASDAQ-100 index itself, not QQQ) and a separate NASDAQ-100 constituents heatmap. Both are third-party visual widgets; neither is an independent NEXORA calculation source.
