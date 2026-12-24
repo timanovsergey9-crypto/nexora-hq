@@ -1,0 +1,36 @@
+name: Trading Intelligence validation
+
+on:
+  push:
+    paths:
+      - "website/trading-intelligence/**"
+      - ".github/workflows/trading-intelligence-validation.yml"
+  pull_request:
+    paths:
+      - "website/trading-intelligence/**"
+      - ".github/workflows/trading-intelligence-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indicators:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run deterministic indicator tests
+        working-directory: website/trading-intelligence
+        run: npm test
+      - name: Check dashboard and test harness references
+        run: |
+          test -f website/trading-intelligence/index.html
+          test -f website/trading-intelligence/indicators.js
+          test -f website/trading-intelligence/indicator-tests.html
+          grep -q 'from "./indicators.js"' website/trading-intelligence/index.html
+          grep -q 'NASDAQ100' website/trading-intelligence/index.html
