@@ -6,10 +6,10 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Product/model label for a comparison.
 - Manually add store offers and product links.
 - Calculate item price + delivery + additional fees/taxes.
-- Capture seller rating, delivery estimate, returns/warranty, model/SKU and a user-entered price-check date.
+- Capture brand, exact model number, variant/configuration, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
 - Clearly label offers as user-entered and not independently verified.
 - Warn when delivery or other fees are unknown; display the known subtotal without presenting it as a confirmed final price.
-- Sort offers by total cost when currencies match.
+- Sort offers by known total when currencies match; only show a lowest-total badge when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
 - Warn when currencies differ instead of comparing unlike totals.
 - Browser-local persistence; no account or backend.
 - RU/EN interface.
@@ -19,7 +19,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Offers are user-entered and are **not independently verified**.
 - A missing fee is not proof that the fee is zero.
 - Totals are only directly comparable when currencies match.
-- Model/SKU should be checked before comparing offers; similar names may describe different variants.
+- Brand, exact model number and variant/configuration must match before offers receive a lowest-total badge; missing or different identity details disable that badge. Similar names may describe different variants.
 - Affiliate links, if introduced later, must be disclosed and must not silently affect ranking.
 
 ## Run locally
