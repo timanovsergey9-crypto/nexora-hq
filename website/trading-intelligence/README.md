@@ -40,3 +40,7 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - A freshness guard labels the snapshot stale when the latest closed candle is older than two hours. Stale values are not labelled as fresh.
 - `indicator-tests.html` is a browser-based deterministic test harness. Open it through a static web server; ES modules may not load from a direct `file://` URL.
 - Indicator values are descriptive measurements, not buy/sell signals. They are not yet backtested or used by strategy engines.
+
+- Indicator controls support BTC, ETH, BNB, SOL and XRP against USDT, with 15m, 1h, 4h and 1d intervals. Selection is saved locally in the visitor's browser only.
+- Freshness limits vary by timeframe (30m, 2h, 8h and 48h respectively); these are display safeguards, not guarantees of exchange availability.
+- Automated Node.js unit tests run in GitHub Actions on changes to this product folder.
