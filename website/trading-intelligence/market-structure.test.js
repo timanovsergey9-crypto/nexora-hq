@@ -25,7 +25,7 @@ test("reports a liquidity sweep when price pierces and closes back below a confi
  assert.ok(r.events.some(e=>e.type==="BUY_SIDE_LIQUIDITY_SWEEP"));
 });
 test("reports structure break after close crosses a confirmed swing",()=>{
- const candles=[row(0,10,11,9,10),row(1,10,13,10,12),row(2,12,12,9,10),row(3,10,11,8,9),row(4,9,10,8,9),row(5,9,14,9,13),row(6,13,14,12,13)];
+ const candles=[row(0,10,11,9,10),row(1,10,13,10,12),row(2,12,12,9,10),row(3,10,11,8,9),row(4,9,10,8,9),row(5,9,14,9,13.5),row(6,13.5,14,12,13.5)];
  const r=detectMarketStructure(candles,{left:1,right:1});
  assert.ok(r.events.some(e=>e.type==="STRUCTURE_BREAK_UP"||e.type==="BOS"));
 });
