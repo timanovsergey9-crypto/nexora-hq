@@ -19,5 +19,12 @@
     "description": "A private wedding planner for tasks, budget, guests, vendors and the wedding-day timeline.",
     "status": "Free early-access prototype",
     "url": "wedding/"
+  },
+  {
+    "name": "NEXORA Trading Intelligence",
+    "category": "Market research tools",
+    "description": "Explore NASDAQ-100 and global market views, scan Binance Spot markets, review transparent indicators and market-structure context, and run a cost-aware historical baseline backtest. Read-only research tool; no trading access.",
+    "status": "Free beta · Read-only market research",
+    "url": "trading-intelligence/"
   }
 ]
