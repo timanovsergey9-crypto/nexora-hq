@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA Indicator Engine Tests</title>
+<style>body{font:15px system-ui;background:#0b1220;color:#e8eefb;padding:24px}pre{white-space:pre-wrap;background:#131e30;padding:16px;border-radius:10px}.ok{color:#42d392}.bad{color:#ff7185}</style>
+<h1>NEXORA Indicator Engine — deterministic tests</h1><p>Open this page through a local static server or deployed site so ES modules can load.</p><pre id="out">Running…</pre>
+<script type="module">
+import {ema,rsi,atr,normalizeKlines,isFresh} from "./indicators.js";
+const lines=[];let passed=0,failed=0;
+function test(name,fn){try{fn();lines.push("PASS  "+name);passed++;}catch(e){lines.push("FAIL  "+name+" — "+e.message);failed++;}}
+function near(a,b,t=1e-8){if(a===null||Math.abs(a-b)>t)throw Error("expected "+b+", got "+a);}
+test("EMA uses SMA seed and standard smoothing",()=>near(ema([1,2,3,4,5],3),4));
+test("EMA returns null when insufficient data",()=>{if(ema([1,2],3)!==null)throw Error("expected null")});
+test("RSI returns 100 for uninterrupted gains",()=>near(rsi([1,2,3,4,5],2),100));
+test("RSI returns 0 for uninterrupted losses",()=>near(rsi([5,4,3,2,1],2),0));
+test("RSI returns 50 for a flat series",()=>near(rsi([5,5,5,5],2),50));
+const candles=[[0,"10","12","9","11","1",59999],[60000,"11","13","10","12","1",119999],[120000,"12","14","11","13","1",179999],[180000,"13","15","12","14","1",239999]];
+test("ATR computes true range and Wilder smoothing",()=>near(atr(normalizeKlines(candles),2),3));
+test("rejects out-of-order candles",()=>{try{normalizeKlines([candles[1],candles[0]]);throw Error("did not reject")}catch(e){if(e.message==="did not reject")throw e}});
+test("rejects impossible OHLC",()=>{try{normalizeKlines([[0,"10","9","8","11","1",10],[20,"10","12","9","11","1",30]]);throw Error("did not reject")}catch(e){if(e.message==="did not reject")throw e}});
+test("freshness guard rejects stale timestamps",()=>{if(isFresh(1000,400000,1000))throw Error("stale accepted")});
+test("freshness guard rejects future timestamps",()=>{if(isFresh(5000,4000,1000))throw Error("future accepted")});
+document.getElementById("out").textContent=lines.join("\n")+"\n\n"+passed+" passed, "+failed+" failed";
+document.getElementById("out").className=failed?"bad":"ok";
+</script>
