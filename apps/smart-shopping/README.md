@@ -12,6 +12,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Sort offers by known total when currencies match; only show a lowest-total badge when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
 - Warn when currencies differ instead of comparing unlike totals.
 - Browser-local persistence; no account or backend.
+- Export/import comparisons as JSON, with file-size, format, currency, cost and URL validation.
 - RU/EN interface.
 
 ## Important data integrity rules
@@ -31,7 +32,7 @@ Open `index.html` in a modern browser. No build step, dependencies, API keys or 
 3. Research and implement permitted free product-data sources/adapters; never scrape sites against their terms.
 4. Add country, shipping destination and tax/duty assumptions.
 5. Add price history only after a reliable source and update schedule exist.
-6. Automated tests for totals, currencies, escaping, import/export and mobile layout.
+6. Automated browser tests for totals, currencies, escaping, import/export and mobile layout.
 
 ## Current limitations
 This is a comparison calculator, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
