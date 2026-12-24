@@ -6,7 +6,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Product/model label for a comparison.
 - Manually add store offers and product links.
 - Calculate item price + delivery + additional fees/taxes.
-- Capture brand, exact model number, variant/configuration, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
+- Capture brand, exact model number, variant/configuration, delivery destination, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
 - Clearly label offers as user-entered and not independently verified.
 - Warn when delivery or other fees are unknown; display the known subtotal without presenting it as a confirmed final price.
 - Sort offers only when currencies match and every offer has complete cost data; show a lowest-total badge only when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
@@ -27,7 +27,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 Open `index.html` in a modern browser. No build step, dependencies, API keys or paid services.
 
 ## Next engineering milestones
-1. Add explicit data freshness/source fields and distinguish unknown from confirmed zero costs.
+1. Add explicit data freshness/source fields and distinguish unknown from confirmed zero costs. Delivery destination is now captured per offer, but duties and taxes are not calculated automatically.
 2. Add structured product identity (brand, model, GTIN/EAN) and variant matching.
 3. Research and implement permitted free product-data sources/adapters; never scrape sites against their terms.
 4. Add country, shipping destination and tax/duty assumptions.
