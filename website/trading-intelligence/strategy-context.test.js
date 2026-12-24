@@ -23,13 +23,13 @@ test("requires valid current price",()=>assert.throws(()=>buildStrategyContext({
 test("requires both analysis inputs",()=>assert.throws(()=>buildStrategyContext({currentPrice:100,indicators})));
 test("smart money confluence requires aligned break, sweep and FVG",()=>{
  const s={...structure,events:[
-  {type:"BOS",direction:"BULLISH"},{type:"SELL_SIDE_LIQUIDITY_SWEEP",direction:"BULLISH"},{type:"BULLISH_FVG",direction:"BULLISH"}
+  {type:"BOS",direction:"BULLISH",barIndex:100},{type:"SELL_SIDE_LIQUIDITY_SWEEP",direction:"BULLISH",barIndex:104},{type:"BULLISH_FVG",direction:"BULLISH",barIndex:108}
  ]};
  assert.equal(buildStrategyContext({currentPrice:110,indicators,structure:s}).smartMoney.state,"ALIGNED OBSERVATIONS");
 });
 test("opposite structure events are not confluent",()=>{
  const s={...structure,events:[
-  {type:"BOS",direction:"BULLISH"},{type:"BUY_SIDE_LIQUIDITY_SWEEP",direction:"BEARISH"},{type:"BULLISH_FVG",direction:"BULLISH"}
+  {type:"BOS",direction:"BULLISH",barIndex:100},{type:"BUY_SIDE_LIQUIDITY_SWEEP",direction:"BEARISH",barIndex:104},{type:"BULLISH_FVG",direction:"BULLISH",barIndex:108}
  ]};
  assert.equal(buildStrategyContext({currentPrice:110,indicators,structure:s}).smartMoney.state,"PARTIAL / MIXED OBSERVATIONS");
 });
@@ -37,3 +37,5 @@ test("does not fabricate a dealing range when a swing side is missing",()=>{
  const s={...structure,swingsLow:[]};
  assert.equal(buildStrategyContext({currentPrice:110,indicators,structure:s}).ipda.state,"RANGE UNAVAILABLE");
 });
+
+test("rejects stale, widely separated observations as confluence",()=>{const s={...structure,events:[{type:"BOS",direction:"BULLISH",barIndex:10},{type:"SELL_SIDE_LIQUIDITY_SWEEP",direction:"BULLISH",barIndex:50},{type:"BULLISH_FVG",direction:"BULLISH",barIndex:52}]};assert.equal(buildStrategyContext({currentPrice:110,indicators,structure:s}).smartMoney.state,"PARTIAL / MIXED OBSERVATIONS");});
