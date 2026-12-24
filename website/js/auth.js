@@ -31,7 +31,7 @@ const copy = RU ? {
 const $ = s => document.querySelector(s);
 const card=$("#authCard"), notice=$("#authNotice"), form=$("#authForm"), message=$("#authMessage");
 let client=null, mode="signin", currentUser=null;
-function msg(value,error=false){message.textContent=value||"";message.className="message"+(error?" error":"");}
+function msg(value,error=false){const target=$("#signedIn").hidden?$("#authMessage"):$("#accountMessage");target.textContent=value||"";target.className="message"+(error?" error":"");}
 function modeSet(next){mode=next;$("#authTitle").textContent=copy[next];$("#authSubmit").textContent=copy[{signup:"signupBtn",signin:"signinBtn",recovery:"resetBtn",update:"updateBtn"}[next]];$("#confirmField").hidden=next!=="signup";$("#passwordField").hidden=next==="recovery";$("#passwordField").querySelector("input").required=next!=="recovery";$("#confirmField input").required=next==="signup";$("#forgotLink").hidden=next!=="signin";$("#modeSwitch").textContent=next==="signin"?copy.no:copy.have;$("#modeSwitch").hidden=next==="recovery"||next==="update";$("#backLink").hidden=next!=="recovery";msg("");}
 function showAccount(user){currentUser=user;$("#authForms").hidden=true;$("#signedIn").hidden=false;$("#accountEmail").textContent=user.email||"";$("#accountTitle").textContent=copy.account;$("#logoutBtn").textContent=copy.logout;$("#accountAccessTitle").textContent=copy.access;$("#accountAccessText").textContent=copy.accessText;}
 function showForms(){currentUser=null;$("#authForms").hidden=false;$("#signedIn").hidden=true;}
