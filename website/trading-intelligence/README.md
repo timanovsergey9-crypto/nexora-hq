@@ -17,7 +17,7 @@ A free, read-only crypto market scanner MVP.
 - No personal data is intentionally collected by this page.
 
 ## Known limitations
-- This MVP uses Binance Spot public data only.
+- This MVP uses Binance Spot public data only. The heatmap is crypto-only; it does not yet include NASDAQ-100, equities, indices, forex, gold, or oil.\n- The 24-hour ticker statistics are rolling-window values, not calendar-day values. The heatmap is not an order-book liquidity map, order-flow map, or market-cap map.\n- A valid exchange response is not a guarantee of zero latency; the UI must show the source timestamp and must not present stale data as live.
 - It does not provide order-book depth, liquidation feeds, whale attribution, arbitrage execution, or predictive/guaranteed signals.
 - Availability depends on Binance API access and the visitor's network/region.
 - It is an informational tool, not investment advice.
