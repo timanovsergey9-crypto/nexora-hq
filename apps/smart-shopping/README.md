@@ -11,6 +11,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Calculate item price + delivery + additional fees/taxes.
 - Capture brand, exact model number, variant/configuration, delivery destination, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
 - Clearly label offers as user-entered and not independently verified.
+- Show a warning when a price-check date is missing or older than 7 days; do not highlight a lowest-total offer unless all compared prices have recent explicit check dates.
 - Warn when delivery or other fees are unknown; display the known subtotal without presenting it as a confirmed final price.
 - Sort offers only when currencies match and every offer has complete cost data; show a lowest-total badge only when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
 - Warn when currencies differ instead of comparing unlike totals.
