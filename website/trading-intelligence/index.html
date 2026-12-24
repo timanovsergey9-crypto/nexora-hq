@@ -75,12 +75,12 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 #chart.chart-workspace-fullscreen{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:#080e18!important}
 #chart.chart-workspace-fullscreen>.panelhead{position:sticky;top:0;z-index:5;background:#080e18;padding:4px 0 8px}
 #chart.chart-workspace-fullscreen #market-chart-view{padding:7px;margin-top:4px}
-#chart.chart-workspace-fullscreen #ms-chart svg{height:43dvh!important;min-height:220px!important;max-height:none!important}
+#chart.chart-workspace-fullscreen #ms-chart svg{height:48dvh!important;min-height:240px!important;max-height:none!important}
 #chart.chart-workspace-fullscreen #NEXORA_ORDERBOOK_HEATMAP_V1{margin-top:8px!important;padding:9px!important}
-#chart.chart-workspace-fullscreen #liq-history-chart svg{height:29dvh!important;min-height:170px!important;max-height:280px!important}
+#chart.chart-workspace-fullscreen #liq-history-chart svg{height:36dvh!important;min-height:190px!important;max-height:320px!important}
 #chart.chart-workspace-fullscreen .liq-chart-wrap{min-height:0!important}
 #chart.chart-workspace-fullscreen .data-meta{font-size:10px}
-@media(max-width:600px){#chart.chart-workspace-fullscreen{padding:calc(5px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))!important}#chart.chart-workspace-fullscreen>.panelhead{padding-bottom:5px}#chart.chart-workspace-fullscreen #ms-chart svg{height:41dvh!important;min-height:190px!important}#chart.chart-workspace-fullscreen #liq-history-chart svg{height:27dvh!important;min-height:155px!important}#chart.chart-workspace-fullscreen .heat-legend,#chart.chart-workspace-fullscreen .liq-scale{font-size:9px;gap:6px}#chart.chart-workspace-fullscreen #liq-meta{display:none}}
+@media(max-width:600px){#chart.chart-workspace-fullscreen{padding:calc(5px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom))!important}#chart.chart-workspace-fullscreen>.panelhead{padding-bottom:5px}#chart.chart-workspace-fullscreen #ms-chart svg{height:46dvh!important;min-height:210px!important}#chart.chart-workspace-fullscreen #liq-history-chart svg{height:34dvh!important;min-height:170px!important}#chart.chart-workspace-fullscreen .heat-legend,#chart.chart-workspace-fullscreen .liq-scale{font-size:9px;gap:6px}#chart.chart-workspace-fullscreen #liq-meta{display:none}}
 </style></head>
 <body><aside class="app-sidebar"><div class="app-brand">NEXORA <span>TERMINAL</span></div><nav class="app-nav" aria-label="Главная навигация"><a class="active" href="#overview"><b>⌂</b>Обзор</a><a href="#chart"><b>⌁</b>График</a><a href="#global-markets"><b>⌁</b>Индексы</a><a href="#markets"><b>▦</b>Тепловая карта</a><a href="#scanner"><b>⌕</b>Сканер</a><a href="#analytics"><b>◈</b>Аналитика</a></nav><div class="sidebar-foot">NEXORA TRADING TERMINAL<br>Данные рынка без торговых ключей</div></aside><main>
 <div class="top" id="overview"><div><div class="brand">NEXORA <span>INTELLIGENCE</span></div><div class="sub">TRADING TERMINAL · MARKET OVERVIEW</div></div><div class="actions"><span class="status">БЕСПЛАТНО ДЛЯ ВСЕХ · БЕЗ ПОДПИСКИ</span><span class="status" id="status">● ПОДКЛЮЧЕНИЕ</span><button id="refresh" class="primary">Обновить данные</button></div></div>
@@ -192,37 +192,47 @@ let liquidityHistory=[];
 function renderLiquidityHistory(){
  const host=document.getElementById("liq-history-chart"),meta=document.getElementById("liq-history-meta");
  if(!host||!meta)return;
- const samples=liquidityHistory.slice(-60),rows=40,cols=60,rangePct=1;
+ const samples=liquidityHistory.slice(-60),rows=48,cols=60,rangePct=.75;
  meta.textContent=samples.length+" / 60 снимков · шаг 15 сек · "+(samples.length?new Date(samples[0].receivedAt).toLocaleTimeString()+" — "+new Date(samples.at(-1).receivedAt).toLocaleTimeString():"нет данных");
  if(!samples.length){host.textContent="Ожидание первого снимка…";return;}
  const grid=samples.map(sample=>{
-  const bins=Array(rows).fill(0);
+  const bins=Array.from({length:rows},()=>({bid:0,ask:0}));
   for(const level of [...sample.bids,...sample.asks]){
    const pct=(level.price/sample.mid-1)*100;if(Math.abs(pct)>rangePct)continue;
    const row=Math.max(0,Math.min(rows-1,Math.floor((rangePct-pct)/(2*rangePct)*rows)));
-   bins[row]+=level.price*level.qty;
+   bins[row][level.side]+=level.price*level.qty;
   }
   return bins;
  });
- const max=Math.max(1,...grid.flat()),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
- svg.setAttribute("viewBox","0 0 720 260");svg.setAttribute("preserveAspectRatio","none");svg.style.width="100%";svg.style.height="auto";svg.setAttribute("role","img");svg.setAttribute("aria-label","Order book heatmap: red asks above mid price, green bids below mid price");
- const left=76,top=18,width=630,height=210,cellW=width/cols,cellH=height/rows;
+ const values=grid.flatMap(col=>col.flatMap(v=>[v.bid,v.ask])).filter(v=>v>0).sort((a,b)=>a-b);
+ const scale=values.length?values[Math.floor((values.length-1)*.92)]:1;
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 920 390");svg.setAttribute("preserveAspectRatio","xMidYMid meet");svg.style.width="100%";svg.style.height="auto";svg.style.display="block";svg.setAttribute("role","img");svg.setAttribute("aria-label","Тепловая карта лимитных заявок Binance Spot: зелёные BID ниже цены, красные ASK выше цены");
+ const left=84,top=18,width=760,height=310,cellW=width/cols,cellH=height/rows,right=856;
  const add=(tag,attrs)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));svg.append(el);return el;};
+ const latest=samples.at(-1),mid=latest.mid;
  for(let r=0;r<rows;r++){
-  const pricePct=rangePct-(r+.5)*(2*rangePct/rows);
-  add("text",{x:68,y:top+r*cellH+cellH*.72,fill:"#9aabc1","font-size":9,"text-anchor":"end"}).textContent=(pricePct>0?"+":"")+pricePct.toFixed(2)+"%";
-  add("line",{x1:left,y1:top+r*cellH,x2:left+width,y2:top+r*cellH,stroke:"#23334a","stroke-width":.6,opacity:.65});
-  for(let c=0;c<cols;c++){
-   const sampleIndex=c-(cols-grid.length);if(sampleIndex<0)continue;
-   const value=grid[sampleIndex][r];if(!value)continue;
-   const intensity=Math.sqrt(value/max),isBid=r>=rows/2,color=isBid?"66,211,154":"255,113,133";
-   add("rect",{x:left+c*cellW,y:top+r*cellH,width:cellW+.35,height:cellH+.35,fill:"rgba("+color+","+Math.min(.96,.14+intensity*.82)+")"});
+  const pct=rangePct-(r+.5)*(2*rangePct/rows),price=mid*(1+pct/100),y=top+r*cellH;
+  if(r%6===0||r===rows-1){add("line",{x1:left,y1:y,x2:right,y2:y,stroke:"#34445b","stroke-width":.8,opacity:.8});add("text",{x:76,y:y+4,fill:"#c2cfe0","font-size":11,"text-anchor":"end"}).textContent=fmt(price);}
+  for(let col=0;col<grid.length;col++){
+   const v=grid[col][r],x=left+col*cellW;
+   for(const side of ["bid","ask"]){
+    const amount=v[side];if(!amount)continue;
+    const intensity=Math.min(1,Math.log1p(amount)/Math.log1p(Math.max(scale,1)));
+    if(intensity<.13)continue;
+    const color=side==="bid"?"66,211,154":"255,113,133";
+    add("rect",{x:x+.6,y:y+.5,width:Math.max(1,cellW-1.1),height:Math.max(1,cellH-1),rx:1,fill:"rgba("+color+","+(.18+intensity*.78)+")"});
+   }
   }
  }
- add("line",{x1:left,y1:top+height/2,x2:left+width,y2:top+height/2,stroke:"#f2f6ff","stroke-width":1.5,"stroke-dasharray":"5 4",opacity:.9});
- add("text",{x:left+5,y:top+height/2-5,fill:"#f2f6ff","font-size":9,"font-weight":700}).textContent="MID PRICE";
- add("text",{x:left,y:250,fill:"#91a4bd","font-size":9}).textContent="Снимки стакана →";
- add("text",{x:left+width,y:250,fill:"#91a4bd","font-size":9,"text-anchor":"end"}).textContent="Шаг 15 секунд";
+ const midY=top+height/2;
+ add("line",{x1:left,y1:midY,x2:right,y2:midY,stroke:"#f5d76e","stroke-width":1.8,"stroke-dasharray":"6 4"});
+ add("rect",{x:left+5,y:midY-13,width:104,height:18,rx:4,fill:"#f5d76e"});
+ add("text",{x:left+10,y:midY,fill:"#111827","font-size":10,"font-weight":800}).textContent="MID "+fmt(mid);
+ const timeAt=(idx)=>new Date(samples[Math.min(samples.length-1,Math.max(0,idx))].receivedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ [0,.25,.5,.75,1].forEach((p,i)=>{const x=left+width*p;add("line",{x1:x,y1:top+height,x2:x,y2:top+height+5,stroke:"#8292a8"});add("text",{x,y:top+height+20,fill:"#aebdd2","font-size":10,"text-anchor":i===0?"start":i===4?"end":"middle"}).textContent=timeAt(Math.round(p*(samples.length-1)));});
+ add("text",{x:left,y:378,fill:"#91a4bd","font-size":10}).textContent="ИСТОРИЯ ЗАЯВОК · 15 СЕК";
+ add("text",{x:right,y:378,fill:"#91a4bd","font-size":10,"text-anchor":"end"}).textContent="Шкала цены справа · USDT";
  host.replaceChildren(svg);
 }
 async function loadLiquidityBook(){
@@ -257,60 +267,68 @@ async function loadLiquidityBook(){
 let chartVisibleCount=100;
 function renderStructureChart(candles){
  const ns="http://www.w3.org/2000/svg",data=candles.slice(-chartVisibleCount),host=document.getElementById("ms-chart");
- let high=Math.max(...data.map(x=>Number(x[2]))),low=Math.min(...data.map(x=>Number(x[3])));const maxVol=Math.max(...data.map(x=>Number(x[5])),1);
+ if(!data.length)return;
+ let high=Math.max(...data.map(x=>Number(x[2]))),low=Math.min(...data.map(x=>Number(x[3])));
+ const maxVol=Math.max(...data.map(x=>Number(x[5])),1);
  const book=latestLiquidityBook&&latestLiquidityBook.symbol===document.getElementById("ind-symbol").value&&Date.now()-latestLiquidityBook.receivedAt<30000?latestLiquidityBook:null;
- if(book){const mid=(book.bids[0].price+book.asks[0].price)/2;high=Math.max(high,mid);low=Math.min(low,mid);}
- const range=Math.max(high-low,Number.EPSILON),svg=document.createElementNS(ns,"svg");
- svg.setAttribute("viewBox","0 0 1000 420");svg.setAttribute("role","img");svg.setAttribute("aria-label","Candlestick chart with live mid price, order book liquidity levels and volume");svg.style.width="100%";svg.style.height="auto";svg.style.display="block";
+ const mid=book?(book.bids[0].price+book.asks[0].price)/2:null;
+ if(mid){high=Math.max(high,mid);low=Math.min(low,mid);}
+ const rawRange=Math.max(high-low,Number.EPSILON),pad=rawRange*.06;high+=pad;low-=pad;
+ const range=high-low,svg=document.createElementNS(ns,"svg");
+ svg.setAttribute("viewBox","0 0 1000 520");svg.setAttribute("preserveAspectRatio","xMidYMid meet");svg.setAttribute("role","img");svg.setAttribute("aria-label","Свечной график Binance Spot с ценовой шкалой, объёмом и текущей ценой");svg.style.width="100%";svg.style.height="auto";svg.style.display="block";
  const add=(tag,attrs,parent=svg)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.append(el);return el;};
-
- if(book){
-  const levels=[...book.bids,...book.asks].filter(x=>x.price>=low&&x.price<=high);
-  const notionals=levels.map(x=>x.price*x.qty),maxNotional=Math.max(...notionals,1);
-  levels.sort((a,b)=>a.price-b.price);
-  levels.forEach(level=>{
-   const y=22+(high-level.price)/range*240,notional=level.price*level.qty,intensity=Math.max(.12,Math.min(.78,notional/maxNotional));
-   const color=level.side==="bid"?"#42d392":"#ff7185";
-   const barWidth=Math.max(3,(notional/maxNotional)*430);
-   add("rect",{x:990-barWidth,y:y-2.5,width:barWidth,height:5,fill:color,opacity:Math.min(.95,.25+intensity*.7),rx:1});
-  });
-  const caption=add("text",{x:990,y:10,fill:"#c5cde0","font-size":10,"text-anchor":"end"});
-  caption.textContent="ORDER BOOK · "+new Date(book.receivedAt).toLocaleTimeString();
- } for(let k=0;k<=4;k++){const y=22+k*60;add("line",{x1:42,y1:y,x2:990,y2:y,stroke:"#243047","stroke-width":1});const label=add("text",{x:5,y:y+4,fill:"#91a0b8","font-size":11});label.textContent=(high-(range*k/4)).toPrecision(5);}
- if(book){
-  const mid=(book.bids[0].price+book.asks[0].price)/2,priceY=22+(high-mid)/range*240;
-  if(mid>=low&&mid<=high){add("line",{x1:42,y1:priceY,x2:990,y2:priceY,stroke:"#f5d76e","stroke-width":1.8,"stroke-dasharray":"7 4"});add("rect",{x:820,y:priceY-11,width:168,height:19,rx:4,fill:"#f5d76e"});add("text",{x:986,y:priceY+3,fill:"#111827","font-size":11,"font-weight":800,"text-anchor":"end"}).textContent="MID "+fmt(mid);}
-  const bid=book.bids.reduce((sum,x)=>sum+x.price*x.qty,0),ask=book.asks.reduce((sum,x)=>sum+x.price*x.qty,0);
-  document.getElementById("chart-live-price").textContent="● MID "+fmt(mid)+" USDT";
-  document.getElementById("chart-live-liquidity").textContent="BID "+money(bid)+" · ASK "+money(ask)+" USDT";
- }else{document.getElementById("chart-live-price").textContent="Цена: стакан ещё не получен";document.getElementById("chart-live-liquidity").textContent="Ликвидность: нет свежих данных";}
- const step=948/data.length,bodyW=Math.max(2,step*.58);
+ const left=58,right=900,top=24,priceBottom=350,volTop=390,volBottom=472,plotW=right-left;
+ const y=v=>top+(high-v)/range*(priceBottom-top);
+ for(let k=0;k<=5;k++){
+  const value=high-range*k/5,yy=y(value);
+  add("line",{x1:left,y1:yy,x2:right,y2:yy,stroke:"#2a3a50","stroke-width":1});
+  add("text",{x:990,y:yy+4,fill:"#d1dbea","font-size":12,"text-anchor":"end"}).textContent=fmt(value);
+ }
+ add("text",{x:990,y:15,fill:"#91a4bd","font-size":10,"text-anchor":"end"}).textContent="PRICE · USDT";
+ add("text",{x:left,y:382,fill:"#91a4bd","font-size":10}).textContent="VOLUME";
+ const step=plotW/data.length,bodyW=Math.max(2,Math.min(12,step*.66));
+ if(book&&mid>=low&&mid<=high){
+  const py=y(mid);
+  add("line",{x1:left,y1:py,x2:right,y2:py,stroke:"#f5d76e","stroke-width":2,"stroke-dasharray":"7 4"});
+  add("rect",{x:right-132,y:py-12,width:132,height:22,rx:4,fill:"#f5d76e"});
+  add("text",{x:right-7,y:py+4,fill:"#111827","font-size":12,"font-weight":800,"text-anchor":"end"}).textContent=fmt(mid);
+ }
  data.forEach((c,i)=>{
-  const o=Number(c[1]),h=Number(c[2]),l=Number(c[3]),cl=Number(c[4]),vol=Number(c[5]),x=42+i*step+step/2;
-  const y=v=>22+(high-v)/range*240,color=cl>=o?"#42d392":"#ff7185";
-  add("line",{x1:x,y1:y(h),x2:x,y2:y(l),stroke:color,"stroke-width":1.5});
-  add("rect",{x:x-bodyW/2,y:Math.min(y(o),y(cl)),width:bodyW,height:Math.max(1,Math.abs(y(o)-y(cl))),fill:color,rx:1});
-  add("rect",{x:x-bodyW/2,y:400-(vol/maxVol)*82,width:bodyW,height:(vol/maxVol)*82,fill:color,opacity:.55});
+  const o=Number(c[1]),h=Number(c[2]),l=Number(c[3]),cl=Number(c[4]),vol=Number(c[5]),x=left+i*step+step/2;
+  const color=cl>=o?"#42d392":"#ff7185",yo=y(o),yc=y(cl);
+  add("line",{x1:x,y1:y(h),x2:x,y2:y(l),stroke:color,"stroke-width":Math.max(1,Math.min(2,step*.16))});
+  add("rect",{x:x-bodyW/2,y:Math.min(yo,yc),width:bodyW,height:Math.max(1.5,Math.abs(yo-yc)),fill:color,rx:1});
+  const vh=vol/maxVol*(volBottom-volTop);
+  add("rect",{x:x-bodyW/2,y:volBottom-vh,width:bodyW,height:vh,fill:color,opacity:.5});
   const title=add("title",{},svg);title.textContent=new Date(Number(c[0])).toLocaleString()+" · O "+o+" H "+h+" L "+l+" C "+cl+" · Vol "+vol;
  });
- const volumeLabel=add("text",{x:44,y:285,fill:"#91a0b8","font-size":10});volumeLabel.textContent="VOLUME";
- // Interactive crosshair: inspect the exact closed candle under the pointer.
- const crossV=add("line",{x1:0,y1:10,x2:0,y2:410,stroke:"#dce8f8","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
- const crossH=add("line",{x1:42,y1:0,x2:990,y2:0,stroke:"#dce8f8","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
- const readout=add("text",{x:52,y:18,fill:"#edf4ff","font-size":12,"font-weight":600,stroke:"#0b1422","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
- readout.textContent="";
- svg.style.cursor="crosshair";svg.style.touchAction="pan-y";
- const inspectCandle=event=>{
-  const rect=svg.getBoundingClientRect();if(!rect.width||!rect.height)return;
-  const px=(event.clientX-rect.left)/rect.width*1000,py=(event.clientY-rect.top)/rect.height*420;
-  const index=Math.max(0,Math.min(data.length-1,Math.floor((px-42)/step)));
-  const candle=data[index],x=42+index*step+step/2;
+ add("line",{x1:left,y1:volBottom,x2:right,y2:volBottom,stroke:"#52627a","stroke-width":1});
+ [0,.2,.4,.6,.8,1].forEach((p,i)=>{
+  const idx=Math.min(data.length-1,Math.round(p*(data.length-1))),x=left+plotW*p;
+  add("line",{x1:x,y1:volBottom,x2:x,y2:volBottom+5,stroke:"#8292a8"});
+  add("text",{x,y:volBottom+22,fill:"#aebdd2","font-size":11,"text-anchor":i===0?"start":i===5?"end":"middle"}).textContent=new Date(Number(data[idx][0])).toLocaleTimeString([],{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+ });
+ if(book){
+  const bid=book.bids.reduce((sum,x)=>sum+x.price*x.qty,0),ask=book.asks.reduce((sum,x)=>sum+x.price*x.qty,0);
+  document.getElementById("chart-live-price").textContent="● Текущая цена "+fmt(mid)+" USDT";
+  document.getElementById("chart-live-liquidity").textContent="BID "+money(bid)+" · ASK "+money(ask)+" USDT";
+ }else{
+  document.getElementById("chart-live-price").textContent="Цена: нет свежего стакана";
+  document.getElementById("chart-live-liquidity").textContent="Ликвидность: данные не получены";
+ }
+ const crossV=add("line",{x1:0,y1:top,x2:0,y2:volBottom,stroke:"#e7eef9","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
+ const crossH=add("line",{x1:left,y1:0,x2:right,y2:0,stroke:"#e7eef9","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
+ const readout=add("text",{x:left+8,y:16,fill:"#f3f7ff","font-size":13,"font-weight":700,stroke:"#0b1422","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
+ const inspect=event=>{
+  const rect=svg.getBoundingClientRect();if(!rect.width)return;
+  const px=(event.clientX-rect.left)/rect.width*1000,py=(event.clientY-rect.top)/rect.height*520;
+  const index=Math.max(0,Math.min(data.length-1,Math.floor((px-left)/step))),c=data[index],x=left+index*step+step/2;
   crossV.setAttribute("x1",x);crossV.setAttribute("x2",x);crossV.setAttribute("opacity",".8");
-  crossH.setAttribute("y1",Math.max(22,Math.min(262,py)));crossH.setAttribute("y2",Math.max(12,Math.min(200,py)));crossH.setAttribute("opacity",".55");
-  readout.textContent=new Date(Number(candle[0])).toLocaleString()+"  O "+fmt(Number(candle[1]))+"  H "+fmt(Number(candle[2]))+"  L "+fmt(Number(candle[3]))+"  C "+fmt(Number(candle[4]));
-  readout.setAttribute("x",Math.min(990,Math.max(48,x+8)));readout.setAttribute("y",Math.max(18,Math.min(275,py-8)));
+  crossH.setAttribute("y1",Math.max(top,Math.min(priceBottom,py)));crossH.setAttribute("y2",Math.max(top,Math.min(priceBottom,py)));crossH.setAttribute("opacity",".55");
+  readout.textContent=new Date(Number(c[0])).toLocaleString()+"  O "+fmt(Number(c[1]))+" H "+fmt(Number(c[2]))+" L "+fmt(Number(c[3]))+" C "+fmt(Number(c[4]));
  };
- svg.addEventListener("pointermove",inspectCandle);svg.addEventListener("pointerdown",inspectCandle);
+ svg.style.cursor="crosshair";svg.style.touchAction="pan-y";
+ svg.addEventListener("pointermove",inspect);svg.addEventListener("pointerdown",inspect);
  svg.addEventListener("pointerleave",()=>{crossV.setAttribute("opacity","0");crossH.setAttribute("opacity","0");readout.textContent="";});
  host.replaceChildren(svg);
 }
