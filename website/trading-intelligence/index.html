@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="NEXORA Trading Intelligence — a free, read-only crypto market dashboard.">
+<title>NEXORA Trading Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#0d1421;--line:#243047;--muted:#91a0b8;--text:#eef3ff;--cyan:#54d6d0;--green:#42d392;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#14253b 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}.brand{font-weight:800;letter-spacing:.13em}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:12px 0}.lead{color:var(--muted);max-width:700px}.status{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--cyan);font-size:12px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input{font:inherit;color:var(--text);background:#172338;border:1px solid var(--line);border-radius:10px;padding:10px 13px}button{cursor:pointer}button.primary{background:var(--cyan);color:#07131a;border:0;font-weight:700}button:disabled{opacity:.5;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.card,.panel{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:17px}.metric{font-size:24px;font-weight:750;margin-top:8px}.muted{color:var(--muted);font-size:12px}.panel{margin-top:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:17px;margin:0}.tools{display:flex;gap:8px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:right;padding:12px 9px;border-bottom:1px solid #202c40;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}td{font-size:13px}.coin{font-weight:700}.symbol{color:var(--muted);margin-left:7px}.up{color:var(--green)}.down{color:var(--red)}.notice{margin-top:18px;padding:14px;border:1px solid #3b3440;border-radius:12px;color:#c5cde0;font-size:12px}.footer{margin-top:22px;color:var(--muted);font-size:12px}.error{color:var(--red);font-size:13px}.empty{text-align:center;color:var(--muted);padding:30px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 12px 40px}.metric{font-size:20px}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:13px}}
+</style></head>
+<body><main>
+<div class="top"><div><div class="brand">NEXORA <span>INTELLIGENCE</span></div><div class="sub">Independent market research tools</div></div><div class="actions"><span class="status" id="status">● CONNECTING</span><button id="refresh" class="primary">Refresh data</button></div></div>
+<h1>See the market.<br><span style="color:var(--cyan)">Understand the movement.</span></h1>
+<p class="lead">A read-only crypto market dashboard for tracking liquid spot markets, daily momentum and unusual activity. No exchange account or trading keys required.</p>
+<div class="grid">
+<div class="card"><div class="muted">BTC / USDT</div><div class="metric" id="btc">—</div><div class="muted" id="btcchange">Waiting for market data</div></div>
+<div class="card"><div class="muted">ETH / USDT</div><div class="metric" id="eth">—</div><div class="muted" id="ethchange">Waiting for market data</div></div>
+<div class="card"><div class="muted">Markets scanned</div><div class="metric" id="scanned">—</div><div class="muted">USDT spot pairs</div></div>
+<div class="card"><div class="muted">Positive movers</div><div class="metric" id="positive">—</div><div class="muted">Among top 100 by quote volume</div></div>
+</div>
+<section class="panel"><div class="panelhead"><h2>Market scanner</h2><div class="tools"><input id="search" placeholder="Search symbol" aria-label="Search symbol"><select id="sort" aria-label="Sort markets"><option value="volume">Highest volume</option><option value="change">Largest change</option><option value="losers">Largest decline</option></select></div></div>
+<div class="tablewrap"><table><thead><tr><th>Asset</th><th>Last price</th><th>24h change</th><th>24h quote volume</th><th>High / low</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading live public market data…</td></tr></tbody></table></div><p class="muted" id="updated">Data source: Binance public market endpoints.</p><p class="error" id="error" role="status"></p></section>
+<div class="notice"><b>Important:</b> This is market information, not a buy/sell recommendation. Prices and volume can change rapidly. The scanner uses public Binance Spot data only; it does not inspect private order flow, identify “whales”, calculate guaranteed arbitrage, or execute trades. Verify all information independently.</div>
+<div class="footer">NEXORA Trading Intelligence · Early access MVP · No account connection · No API keys · No trading permissions</div>
+</main>
+<script>
+const API='https://api.binance.com/api/v3';
+const $=id=>document.getElementById(id);let markets=[];
+const fmt=n=>{const x=Number(n);return x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:2}):x>=1?x.toLocaleString('en-US',{maximumFractionDigits:4}):x.toLocaleString('en-US',{maximumFractionDigits:8})};
+const money=n=>'$'+Number(n).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2});
+function setMetric(id,changeId,item){if(!item)return;$(id).textContent='$'+fmt(item.lastPrice);const c=Number(item.priceChangePercent);$(changeId).textContent=(c>=0?'+':'')+c.toFixed(2)+'% in 24h';$(changeId).className='muted '+(c>=0?'up':'down')}
+function render(){const q=$('search').value.trim().toUpperCase(),mode=$('sort').value;let list=markets.filter(x=>x.symbol.endsWith('USDT')&&x.symbol.slice(0,-4).includes(q));list.sort((a,b)=>mode==='change'?Number(b.priceChangePercent)-Number(a.priceChangePercent):mode==='losers'?Number(a.priceChangePercent)-Number(b.priceChangePercent):Number(b.quoteVolume)-Number(a.quoteVolume));$('rows').innerHTML=list.slice(0,100).map(x=>{const c=Number(x.priceChangePercent);return '<tr><td><span class="coin">'+x.symbol.slice(0,-4)+'</span><span class="symbol">/ USDT</span></td><td>$'+fmt(x.lastPrice)+'</td><td class="'+(c>=0?'up':'down')+'">'+(c>=0?'+':'')+c.toFixed(2)+'%</td><td>'+money(x.quoteVolume)+'</td><td>'+fmt(x.highPrice)+' / '+fmt(x.lowPrice)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">No matching assets.</td></tr>'}
+async function load(){const b=$('refresh');b.disabled=true;$('status').textContent='● UPDATING';$('error').textContent='';try{const res=await fetch(API+'/ticker/24hr',{cache:'no-store'});if(!res.ok)throw Error('Market data service returned HTTP '+res.status);const data=await res.json();markets=data.filter(x=>x.symbol.endsWith('USDT')).sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,100);$('scanned').textContent=markets.length;$('positive').textContent=markets.filter(x=>Number(x.priceChangePercent)>0).length;setMetric('btc','btcchange',data.find(x=>x.symbol==='BTCUSDT'));setMetric('eth','ethchange',data.find(x=>x.symbol==='ETHUSDT'));render();$('status').textContent='● LIVE PUBLIC DATA';$('updated').textContent='Last updated: '+new Date().toLocaleString()+' · Binance public Spot API';}catch(e){$('status').textContent='● DATA UNAVAILABLE';$('error').textContent=e.message+'. Check your connection or try again later.';}finally{b.disabled=false}}
+$('refresh').addEventListener('click',load);$('search').addEventListener('input',render);$('sort').addEventListener('change',render);load();setInterval(load,60000);
+</script></body></html>
