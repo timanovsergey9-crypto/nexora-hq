@@ -39,6 +39,17 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
     revealTargets.forEach(element => revealObserver.observe(element));
+    // The English catalog is fetched asynchronously, so observe cards when they arrive.
+    const catalog = document.getElementById('product-grid');
+    if (catalog) {
+      const catalogObserver = new MutationObserver(() => {
+        catalog.querySelectorAll('.product-card:not(.reveal-on-scroll)').forEach((card, index) => {
+          card.classList.add('reveal-on-scroll', 'reveal-delay-' + ((index % 3) + 1));
+          revealObserver.observe(card);
+        });
+      });
+      catalogObserver.observe(catalog, { childList: true });
+    }
   }
 
   // Subtle pointer-responsive light on product cards; disabled on touch devices.
