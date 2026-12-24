@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA Терминал</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#090d16;color:#eef3ff;font:15px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+section{flex:1;min-height:0;display:none;flex-direction:column}section.on{display:flex}iframe{flex:1;border:0;width:100%}
+nav{display:flex;background:#111827;border-top:1px solid #243047}button{background:none;border:0;color:#91a0b8;font-size:14px;padding:12px 4px}nav button{flex:1}nav .on{color:#54d6d0;font-weight:700}
+.bar{display:flex;gap:6px;overflow-x:auto;padding:8px}.bar button{background:#152036;border-radius:16px;white-space:nowrap;padding:7px 14px}.bar .on{background:#54d6d0;color:#06111c}
+#list{overflow:auto;padding:0 10px}.w{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #1d2a40}.w small{display:block;color:#91a0b8}</style></head><body>
+<section class="on"><iframe id="crypto" src="mobile.html" title="Крипто"></iframe></section>
+<section><div class="bar" id="syms"></div><iframe id="tv" title="Индексы и металлы"></iframe></section>
+<section><div class="bar"><b>Крупнейшие заявки рядом с ценой</b></div><div id="list">Загрузка…</div></section>
+<nav><button class="on">Крипто</button><button>Индексы и металлы</button><button>Крупные заявки</button></nav>
+<script>
+const $=id=>document.getElementById(id),S=document.querySelectorAll('section'),N=document.querySelectorAll('nav button');let tab=0;
+const M=[['Nasdaq 100','OANDA:NAS100USD'],['S&P 500','OANDA:SPX500USD'],['Dow 30','OANDA:US30USD'],['Золото','OANDA:XAUUSD'],['Серебро','OANDA:XAGUSD'],['Платина','OANDA:XPTUSD']];
+function show(i,b){$('tv').src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(M[i][1])+'&interval=15&theme=dark&style=1&locale=ru';[...$('syms').children].forEach(x=>x.classList.toggle('on',x==b))}
+M.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i,b);$('syms').append(b)});
+$('crypto').onload=()=>{const a=$('crypto').contentDocument.querySelector('header a');if(a)a.target='_top'};
+N.forEach((b,i)=>b.onclick=()=>{tab=i;N.forEach((x,k)=>{x.classList.toggle('on',k==i);S[k].classList.toggle('on',k==i)});if(i==1&&!$('tv').src)show(0,$('syms').children[0]);if(i==2)scan()});
+let busy=false;
+async function scan(){if(busy)return;busy=true;try{
+const all=await Promise.all(['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'].map(async c=>{const r=await fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${c}USDT&limit=500`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;const d=await r.json(),mid=(+d.bids[0][0]+ +d.asks[0][0])/2;
+return[['Покупка','#42d392',d.bids],['Продажа','#ff7185',d.asks]].map(([t,col,l])=>{const[p,q]=l.reduce((a,b)=>a[0]*a[1]>b[0]*b[1]?a:b);return{c,t,col,p:+p,u:p*q,far:(p/mid-1)*100}})}));
+$('list').innerHTML=all.flat().sort((a,b)=>b.u-a.u).map(w=>`<div class="w"><div><b>${w.c}</b> <span style="color:${w.col}">${w.t}</span><small>цена ${w.p.toLocaleString('ru-RU',{maximumFractionDigits:5})}</small></div><div style="text-align:right"><b>$${Math.round(w.u/1000).toLocaleString('ru-RU')} тыс</b><small>${w.far>0?'+':''}${w.far.toFixed(2)}% от цены</small></div></div>`).join('')}
+catch{$('list').textContent='Нет связи с Binance'}busy=false}
+setInterval(()=>{if(tab==2)scan()},3000);
+</script></body></html>
