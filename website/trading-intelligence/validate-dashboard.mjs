@@ -3,12 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+const html=readFileSync(new URL("./app.html",import.meta.url),"utf8");
 const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
  .filter(match=>! /\bsrc\s*=/.test(match[1]))
  .map(match=>({module:/\btype\s*=\s*["']module["']/i.test(match[1]),code:match[2]}))
  .filter(item=>item.code.trim());
-if(scripts.length<2)throw new Error("Expected both application scripts in index.html");
+if(scripts.length<1)throw new Error("Expected the application script in app.html");
 const dir=mkdtempSync(join(tmpdir(),"nexora-dashboard-"));
 try{
  scripts.forEach((script,index)=>{
