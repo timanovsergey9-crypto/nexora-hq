@@ -1,0 +1,8 @@
+{
+  "name": "nexora-trading-intelligence",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test indicators.test.js"
+  }
+}
