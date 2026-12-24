@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="NEXORA Trading Intelligence — NASDAQ-100 market views, global markets and transparent Binance Spot research tools.">
@@ -51,12 +51,12 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 <div id="NEXORA_ORDERBOOK_HEATMAP_V1" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1421">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
   <strong>Тепловая карта ликвидности стакана</strong>
-  <span id="liq-status" class="muted">Ожидание данных Binance Futures…</span>
+  <span id="liq-status" class="muted">Ожидание данных Binance Spot…</span>
  </div>
  <div class="heat-legend" style="margin-top:8px">
   <span><i class="heat-dot" style="background:#42d392"></i>Заявки покупателей (BID)</span>
   <span><i class="heat-dot" style="background:#ff7185"></i>Заявки продавцов (ASK)</span>
-  <span>Яркость = относительный объём заявок в выбранном снимке стакана</span>
+  <span>Длина и яркость = относительный объём заявки в текущем снимке</span>
  </div>
  <div class="data-meta" id="liq-meta">Зоны появятся после получения стакана.</div>
  <div style="margin-top:12px">
@@ -64,7 +64,7 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
   <div id="liq-history-chart" style="margin-top:8px;min-height:180px;border:1px solid var(--line);border-radius:8px;background:#080e18;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px">Ожидание первого снимка…</div>
   <div class="muted" style="display:flex;justify-content:space-between;margin-top:5px"><span>−1% от средней цены</span><span>Цена / середина</span><span>+1%</span></div>
  </div>
- <p class="muted" style="margin:8px 0 0">Источник: публичный стакан Binance USDⓈ-M Futures. Текущий снимок обновляется каждые 15 секунд; история накапливается только пока эта страница открыта (до 15 минут), без серверного хранения. Это лимитные заявки, а не Coinglass liquidation heatmap: ликвидационные уровни здесь не вычисляются. Заявки могут быть сняты или изменены.</p>
+ <p class="muted" style="margin:8px 0 0">Источник: публичный стакан Binance Spot (тот же рынок, что и свечной график). Текущий снимок обновляется каждые 15 секунд; история накапливается только пока эта страница открыта (до 15 минут), без серверного хранения. Это лимитные заявки, а не Coinglass liquidation heatmap: ликвидационные уровни здесь не вычисляются. Заявки могут быть сняты или изменены.</p>
 </div><p class="muted">Выбери инструмент и период. График не требует перехода на TradingView. Сейчас здесь доступны криптовалютные пары Binance; индексы NASDAQ отображаются отдельно как внешний источник.</p></section>
 <details class="panel"><summary><b>Индексы и мировые рынки</b><span class="muted"> NASDAQ-100 · S&P 500 · Dow Jones · DXY · золото · нефть</span></summary><p class="muted">Для этих индексов пока нет собственного независимого потока котировок NEXORA. Данные предоставляет TradingView; открытие источника переводит на сайт поставщика. Эти данные не используются в расчёте криптоиндикаторов.</p><p><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/" target="_blank" rel="noopener">Открыть NASDAQ-100 на TradingView</a></p><p><a href="https://www.tradingview.com/heatmap/stock/?dataset=NASDAQ100" target="_blank" rel="noopener">Открыть тепловую карту NASDAQ-100</a></p></details>
 
@@ -191,8 +191,8 @@ async function loadLiquidityBook(){
  const selected=document.getElementById("ind-symbol").value;
  const status=document.getElementById("liq-status"),meta=document.getElementById("liq-meta");
  try{
-  const response=await fetch("https://fapi.binance.com/fapi/v1/depth?symbol="+encodeURIComponent(selected)+"&limit=1000",{cache:"no-store",signal:AbortSignal.timeout(10000)});
-  if(!response.ok)throw new Error("Binance Futures depth HTTP "+response.status);
+  const response=await fetch("https://data-api.binance.vision/api/v3/depth?symbol="+encodeURIComponent(selected)+"&limit=1000",{cache:"no-store",signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw new Error("Binance Spot depth HTTP "+response.status);
   const book=await response.json();
   if(!Array.isArray(book.bids)||!Array.isArray(book.asks)||!book.bids.length||!book.asks.length)throw new Error("Пустой или некорректный стакан");
   const bids=book.bids.map(x=>({price:Number(x[0]),qty:Number(x[1]),side:"bid"})).filter(x=>x.price>0&&x.qty>0&&Number.isFinite(x.price*x.qty));
@@ -231,9 +231,8 @@ function renderStructureChart(candles){
   levels.forEach(level=>{
    const y=12+(high-level.price)/range*188,notional=level.price*level.qty,intensity=Math.max(.12,Math.min(.78,notional/maxNotional));
    const color=level.side==="bid"?"#42d392":"#ff7185";
-   add("rect",{x:42,y:y-2,width:948,height:4,fill:color,opacity:intensity*.48});
-   add("line",{x1:42,y1:y,x2:990,y2:y,stroke:color,"stroke-width":1+intensity*3,opacity:Math.min(.95,.35+intensity*.65)});
-   add("rect",{x:Math.max(42,990-(notional/maxNotional)*430),y:y-3,width:Math.max(3,(notional/maxNotional)*430),height:6,fill:color,opacity:Math.min(.95,.25+intensity*.7)});
+   const barWidth=Math.max(3,(notional/maxNotional)*430);
+   add("rect",{x:990-barWidth,y:y-2.5,width:barWidth,height:5,fill:color,opacity:Math.min(.95,.25+intensity*.7),rx:1});
   });
   const caption=add("text",{x:990,y:10,fill:"#c5cde0","font-size":10,"text-anchor":"end"});
   caption.textContent="ORDER BOOK · "+new Date(book.receivedAt).toLocaleTimeString();
