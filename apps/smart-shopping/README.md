@@ -45,5 +45,11 @@ Barcode recall checks use the ProductGuru consumer recall dataset API (`https://
 
 GitHub Actions runs dependency-free Node.js regression checks for JavaScript syntax, safe text rendering, import validation and conservative offer ranking when Smart Shopping files change. These checks do not replace real-browser usability testing.
 
+## Retail data-source constraints
+- Ozon Seller API is designed for a seller's own account and requires seller credentials; Ozon describes independent market-wide Statistics API access as a commercial request process.
+- Wildberries price endpoints return a seller's own catalog/prices and require a seller API token.
+- Yandex Market Partner API is for seller business/campaign data and requires partner access.
+- These seller APIs are not treated as public buyer-side search APIs. Do not request seller credentials from ordinary shoppers or claim that marketplace-wide live prices are connected until a permitted source is confirmed.
+
 ## Current limitations
 This is a comparison calculator with user-controlled filters, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
