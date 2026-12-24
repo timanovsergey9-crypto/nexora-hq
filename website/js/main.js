@@ -112,3 +112,46 @@ function escapeHtml(value) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 }
+
+// Живой фон и премиальные акценты
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still) {
+    const style = document.createElement('style');
+    style.textContent = `
+      h1 span, h1 em { background: linear-gradient(90deg,#29c8ff,#a7f0df,#9b8cff,#29c8ff); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: nx-flow 9s linear infinite; }
+      .button-primary, .btn-primary { position: relative; overflow: hidden; }
+      .button-primary::after, .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%); transform: translateX(-100%); animation: nx-shine 5s ease-in-out infinite; }
+      @keyframes nx-flow { to { background-position: 300% 0; } }
+      @keyframes nx-shine { 60%,100% { transform: translateX(100%); } }`;
+    document.head.append(style);
+  }
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;mix-blend-mode:screen';
+  document.body.prepend(c);
+  const dots = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), dx: Math.random() - .5, dy: Math.random() - .5 }));
+  let w, h;
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  const draw = time => {
+    const s = time / 7000;
+    x.clearRect(0, 0, w, h);
+    [['76,216,230', 0], ['155,140,255', 2], ['41,120,255', 4]].forEach(([color, k]) => {
+      const cx = w * (.5 + .4 * Math.sin(s + k)), cy = h * (.5 + .4 * Math.cos(s * .8 + k * 2)), r = Math.max(w, h) * .55;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(${color},.14)`); g.addColorStop(1, `rgba(${color},0)`);
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    });
+    dots.forEach((d, i) => {
+      d.x = (d.x + d.dx * .0006 + 1) % 1; d.y = (d.y + d.dy * .0006 + 1) % 1;
+      x.fillStyle = 'rgba(167,240,223,.4)'; x.fillRect(d.x * w, d.y * h, 2, 2);
+      dots.slice(i + 1).forEach(e => {
+        const l = Math.hypot((d.x - e.x) * w, (d.y - e.y) * h);
+        if (l < 110) { x.strokeStyle = `rgba(167,240,223,${.14 * (1 - l / 110)})`; x.beginPath(); x.moveTo(d.x * w, d.y * h); x.lineTo(e.x * w, e.y * h); x.stroke(); }
+      });
+    });
+    if (!still) requestAnimationFrame(draw);
+  };
+  addEventListener('resize', () => { size(); if (still) draw(0); });
+  size(); draw(0);
+})();
