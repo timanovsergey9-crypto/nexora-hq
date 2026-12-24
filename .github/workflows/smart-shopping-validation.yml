@@ -1,0 +1,28 @@
+name: Smart Shopping validation
+
+on:
+  push:
+    paths:
+      - "apps/smart-shopping/**"
+      - "tests/smart-shopping.test.cjs"
+      - ".github/workflows/smart-shopping-validation.yml"
+  pull_request:
+    paths:
+      - "apps/smart-shopping/**"
+      - "tests/smart-shopping.test.cjs"
+      - ".github/workflows/smart-shopping-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Smart Shopping checks
+        run: node --test tests/smart-shopping.test.cjs
