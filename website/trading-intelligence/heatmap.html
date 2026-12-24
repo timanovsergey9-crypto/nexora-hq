@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXORA Heatmap</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1017;color:#e8ecf5;font:14px system-ui,sans-serif}body{display:flex;flex-direction:column}
+.b{display:flex;gap:6px;padding:8px}select,button{background:#1a1f2b;color:#cfd6e4;border:0;border-radius:6px;padding:8px 10px;font-size:14px}button{flex:1}button.on{background:#2962ff;color:#fff}
+#tip{padding:0 10px;min-height:20px;font-weight:700}canvas{flex:1;min-height:0;width:100%;touch-action:none}p{margin:0;padding:6px 10px;font-size:12px;color:#8b94a7}</style></head><body>
+<div class="b"><select id="s"><option>BTC</option><option>ETH</option><option>SOL</option><option>BNB</option><option>XRP</option><option>DOGE</option></select></div><div id="tip"></div><canvas id="c"></canvas><p id="note"></p>
+<script>
+const $=id=>document.getElementById(id);let en=false;try{en=localStorage.lang=='en'}catch{}
+const P=[['12h','5m',144],['24h','5m',288],['3d','15m',288],['7d','30m',336]],R=160;let per=1,D=[],V,touch=null,req=0;
+$('note').textContent=en?'Yellow = more positions may be liquidated there. NEXORA estimate from price and volume, not exchange data. Touch the map for details.':'Жёлтое — там может быть больше ликвидаций. Это расчёт NEXORA по цене и объёму, не данные биржи. Проведите пальцем по карте.';
+const f=v=>v.toLocaleString(en?'en':'ru',{maximumFractionDigits:v<1?5:v<100?3:v<10000?1:0});
+const col=z=>{const S=[[62,8,84],[59,70,138],[34,140,140],[80,195,105],[253,232,37]],i=Math.min(3,Math.floor(z*4)),k=z*4-i;return`rgb(${S[i].map((a,j)=>Math.round(a+(S[i+1][j]-a)*k))})`};
+const bs=P.map((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{per=i;load(true)};document.querySelector('.b').append(b);return b});
+function calc(){const v=D.slice(-P[per][2]),lo=Math.min(...v.map(a=>a[3]))*.975,hi=Math.max(...v.map(a=>a[2]))*1.025,step=(hi-lo)/R,A=new Array(R).fill(0),G=[],from=D.length-v.length;
+D.forEach((a,i)=>{for(let r=Math.max(0,Math.floor((a[3]-lo)/step));r<=Math.min(R-1,Math.floor((a[2]-lo)/step));r++)A[r]=0;
+for(const[l,k]of[[10,.35],[25,.3],[50,.2],[100,.15]])for(const p of[a[4]*(1-1/l),a[4]*(1+1/l)]){const r=Math.floor((p-lo)/step);if(r>=0&&r<R)A[r]+=a[5]*k}if(i>=from)G.push([...A])});
+V={v,lo,hi,step,G,max:Math.max(...G.flat())||1};draw()}
+function draw(){const c=$('c'),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!V||!w)return;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);x.font='11px system-ui';
+const{v,lo,hi,step,G,max}=V,L=18,W=w-L-56,H=h-20,cw=W/v.length,y=p=>(hi-p)/(hi-lo)*H;
+for(let i=0;i<H;i++){x.fillStyle=col(1-i/H);x.fillRect(2,i,10,1.5)}
+x.fillStyle=col(0);x.fillRect(L,0,W,H);
+G.forEach((g,i)=>g.forEach((q,r)=>{if(!q)return;x.fillStyle=col(Math.min(1,(q/max)**.65));x.fillRect(L+i*cw,y(lo+(r+1)*step),cw+.6,H/R+.6)}));
+v.forEach((a,i)=>{const cx=L+(i+.5)*cw;x.fillStyle=a[4]>=a[1]?'#26d0a8':'#ff4d67';x.fillRect(cx-.5,y(a[2]),1,y(a[3])-y(a[2]));x.fillRect(cx-cw*.35,y(Math.max(a[1],a[4])),Math.max(1,cw*.7),Math.max(1,Math.abs(y(a[1])-y(a[4]))))});
+x.fillStyle='#aab3c5';for(let k=0;k<=6;k++){const p=lo+(hi-lo)*k/6;x.fillText(f(p),L+W+5,Math.min(H-2,Math.max(9,y(p)+4)))}
+const tm=t=>new Date(t).toLocaleString(en?'en-GB':'ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+[0,.5,1].forEach(q=>{const s=tm(v[Math.round(q*(v.length-1))][0]);x.fillText(s,L+q*(W-x.measureText(s).width),h-5)});
+const last=v.at(-1)[4];x.fillStyle='#fff';x.fillRect(L,y(last),W,1);x.fillRect(L+W,y(last)-9,56,18);x.fillStyle='#000';x.fillText(f(last),L+W+5,y(last)+4);
+if(!touch){$('tip').textContent=$('s').value+'/USDT  '+f(last);return}
+const i=Math.max(0,Math.min(v.length-1,Math.floor((touch[0]-L)/cw))),p=Math.max(lo,Math.min(hi-step/2,hi-touch[1]/H*(hi-lo))),q=G[i][Math.floor((p-lo)/step)]||0;
+x.fillStyle='#fff9';x.fillRect(L+(i+.5)*cw,0,1,H);x.fillRect(L,y(p),W,1);
+$('tip').textContent=`${tm(v[i][0])} · ${f(p)} · ${en?'strength':'сила зоны'} ${Math.round(q/max*100)}%`}
+async function load(reset){const id=++req;bs.forEach((b,i)=>b.classList.toggle('on',i==per));if(reset){touch=null;$('tip').textContent=en?'Loading…':'Загрузка…'}
+try{const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${$('s').value}USDT&interval=${P[per][1]}&limit=1000`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;const j=await r.json();if(id!=req)return;D=j.map(a=>a.slice(0,6).map(Number));calc()}
+catch{if(id==req)$('tip').textContent=en?'Cannot reach Binance':'Нет связи с Binance'}}
+$('s').onchange=()=>{V=null;load(true)};$('c').onpointerdown=$('c').onpointermove=e=>{touch=[e.offsetX,e.offsetY];draw()};
+onresize=draw;load(true);setInterval(()=>load(),15000);
+</script></body></html>

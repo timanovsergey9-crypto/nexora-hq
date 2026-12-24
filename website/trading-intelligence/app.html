@@ -13,16 +13,17 @@ nav{display:flex;border-top:1px solid #243047}nav button{flex:1;border:0;border-
 <section><iframe id="chart" src="mobile.html"></iframe></section>
 <section><div class="bar" id="syms"></div><iframe id="tv"></iframe></section>
 <section><div class="list" id="walls"></div></section>
+<section><iframe id="map"></iframe></section>
 <nav></nav>
 <script>
 const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/',S=document.querySelectorAll('section');
 let lang='ru',tab=0,sort=0,idx=0,T=[],busy=false;try{lang=localStorage.lang||'ru'}catch{}
-const L={ru:{tabs:['Рынок','График','Индексы и металлы','Заявки'],sort:['По объёму','Растут','Падают'],hint:['Нажмите на монету — откроется её график.','🔥 Карта в списке периодов показывает, где стоят заявки.','Цены индексов и металлов. График TradingView.','Самые крупные заявки. Нажмите, чтобы открыть график.'],find:'Поиск монеты, например BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Золото','Серебро','Платина','Нефть'],ind:['Тренд','выше средней ↑','ниже средней ↓','перегрет','перепродан','норма','ход свечи'],buy:'Покупка',sell:'Продажа',vol:'объём',err:'Нет связи с Binance',load:'Загрузка…',k:' тыс',m:' млн'},
-en:{tabs:['Market','Chart','Indices & metals','Orders'],sort:['By volume','Gainers','Losers'],hint:['Tap a coin to open its chart.','Choose 🔥 Heatmap in the period list to see where orders sit.','Index and metal prices. Chart by TradingView.','Largest orders. Tap one to open its chart.'],find:'Find a coin, e.g. BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Gold','Silver','Platinum','Oil'],ind:['Trend','above average ↑','below average ↓','overbought','oversold','neutral','candle range'],buy:'Buy',sell:'Sell',vol:'volume',err:'Cannot reach Binance',load:'Loading…',k:'K',m:'M'}};
+const L={ru:{tabs:['Рынок','График','Индексы и металлы','Заявки','🔥 Карта'],sort:['По объёму','Растут','Падают'],hint:['Нажмите на монету — откроется её график.','Свечи и крупные заявки. Тепловая карта — на отдельной вкладке.','Цены индексов и металлов. График TradingView.','Самые крупные заявки. Нажмите, чтобы открыть график.',''],find:'Поиск монеты, например BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Золото','Серебро','Платина','Нефть'],ind:['Тренд','выше средней ↑','ниже средней ↓','перегрет','перепродан','норма','ход свечи'],buy:'Покупка',sell:'Продажа',vol:'объём',err:'Нет связи с Binance',load:'Загрузка…',k:' тыс',m:' млн'},
+en:{tabs:['Market','Chart','Indices & metals','Orders','🔥 Heatmap'],sort:['By volume','Gainers','Losers'],hint:['Tap a coin to open its chart.','Candles and large orders. The heatmap has its own tab.','Index and metal prices. Chart by TradingView.','Largest orders. Tap one to open its chart.',''],find:'Find a coin, e.g. BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Gold','Silver','Platinum','Oil'],ind:['Trend','above average ↑','below average ↓','overbought','oversold','neutral','candle range'],buy:'Buy',sell:'Sell',vol:'volume',err:'Cannot reach Binance',load:'Loading…',k:'K',m:'M'}};
 const t=()=>L[lang],num=v=>v.toLocaleString(lang,{maximumFractionDigits:v<1?6:2}),usd=v=>'$'+(v>=1e6?(v/1e6).toFixed(1)+t().m:Math.round(v/1e3)+t().k);
 const get=async u=>{const r=await fetch(API+u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;return r.json()};
 function buttons(box,names,active,fn){box.replaceChildren(...names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i==active?'on':'';b.onclick=()=>fn(i);return b}))}
-function go(i){tab=i;S.forEach((s,k)=>s.classList.toggle('show',k==i));buttons(document.querySelector('nav'),t().tabs,i,go);$('hint').textContent=t().hint[i];if(i==2&&!$('tv').src)show(idx);if(i==3)scan()}
+function go(i){tab=i;S.forEach((s,k)=>s.classList.toggle('show',k==i));buttons(document.querySelector('nav'),t().tabs,i,go);$('hint').textContent=t().hint[i];if(i==2&&!$('tv').src)show(idx);if(i==3)scan();if(i==4&&!$('map').getAttribute('src'))$('map').src='heatmap.html'}
 async function info(){if(tab!=1)return;try{const rows=$('chart').contentWindow.eval('K').slice(0,-1);if(rows.length<30)return;const{calculateIndicators}=await import('./indicators.js'),r=calculateIndicators(rows),x=t().ind,up=r.lastClose>r.ema;
 if(tab==1)$('hint').textContent=`${x[0]}: ${up?x[1]:x[2]} · RSI ${Math.round(r.rsi)} (${r.rsi>70?x[3]:r.rsi<30?x[4]:x[5]}) · ${x[6]} ${num(r.atr)}`}catch{}}
 function show(i){idx=i;buttons($('syms'),t().idx,i,show);const s=['NAS100USD','SPX500USD','US30USD','XAUUSD','XAGUSD','XPTUSD','WTICOUSD'][i];$('tv').src=`https://s.tradingview.com/widgetembed/?symbol=OANDA%3A${s}&interval=15&theme=dark&style=1&locale=${lang}`}
@@ -37,13 +38,13 @@ async function tickers(){try{T=(await get('ticker/24hr')).filter(x=>/^[A-Z0-9]+U
 async function scan(){if(busy)return;busy=true;try{
 const all=await Promise.all(['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'].map(async c=>{const d=await get(`depth?symbol=${c}USDT&limit=500`);return[[t().buy,'#42d392',d.bids],[t().sell,'#ff7185',d.asks]].map(([n,col,l])=>{const[p,q]=l.reduce((a,b)=>a[0]*a[1]>b[0]*b[1]?a:b);return{c,n,col,p:+p,u:p*q}})}));
 $('walls').replaceChildren(...all.flat().sort((a,b)=>b.u-a.u).map(w=>row(w.c+'USDT',`<b>${w.c}</b> <span style="color:${w.col}">${w.n}</span><small>${num(w.p)}</small>`,`<b>${usd(w.u)}</b>`)))}catch{$('walls').textContent=t().err}busy=false}
-function translate(){const w=$('chart').contentWindow,d=w.document;d.querySelector('header a').style.display='none';if(lang=='ru')return;
+function translate(){const w=$('chart').contentWindow,d=w.document;d.querySelector('header a').style.display='none';d.querySelector('option[value=heat]')?.remove();if(lang=='ru')return;
 const D=[['Крупные заявки: цена и сумма. Исполненные или снятые пропадают.','Large orders: price and size. Filled or cancelled ones disappear.'],['Продажа','Sell'],['Покупка','Buy'],['Сейчас','Now'],['сейчас','now'],['Загрузка','Loading'],['Нет связи','Offline'],['история','history'],['Карта','Heatmap'],[' тыс','K'],[' млн','M'],[' сек',' sec']],tr=s=>D.reduce((a,[r,e])=>a.replaceAll(r,e),s);
 const walk=()=>{const it=d.createTreeWalker(d.body,4);let n;while(n=it.nextNode()){if(n.parentNode.tagName=='SCRIPT')continue;const v=tr(n.nodeValue);if(v!=n.nodeValue)n.nodeValue=v}};
 const P=w.CanvasRenderingContext2D.prototype,old=P.fillText;P.fillText=function(s,...a){return old.call(this,tr(String(s)),...a)};
 walk();new w.MutationObserver(walk).observe(d.body,{childList:true,subtree:true,characterData:true})}
 function apply(){document.documentElement.lang=lang;$('lang').textContent=lang=='ru'?'EN':'RU';$('home').href=lang=='ru'?'/ru/':'/';$('q').placeholder=t().find;buttons($('sort'),t().sort,sort,i=>{sort=i;apply()});if($('tv').src)show(idx);market();go(tab)}
 $('chart').onload=translate;$('q').oninput=market;
-$('lang').onclick=()=>{lang=lang=='ru'?'en':'ru';try{localStorage.lang=lang}catch{}apply();$('chart').contentWindow.location.reload()};
+$('lang').onclick=()=>{lang=lang=='ru'?'en':'ru';try{localStorage.lang=lang}catch{}apply();$('chart').contentWindow.location.reload();$('map').removeAttribute('src');go(tab)};
 $('market').textContent=t().load;apply();tickers();setInterval(()=>{if(tab==0)tickers();if(tab==3)scan();info()},5000);
 </script></body></html>
