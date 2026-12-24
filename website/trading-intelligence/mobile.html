@@ -1,0 +1,33 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA — терминал</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#090d16;color:#eef3ff;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:6px;padding:8px}select,button{background:#152036;color:#fff;border:1px solid #2a3d55;border-radius:8px;font-size:15px;padding:8px;min-width:44px}select{flex:1}
+#info{display:flex;justify-content:space-between;padding:0 10px;font-weight:700}small{color:#91a0b8;padding:4px 10px}canvas{width:100%;min-height:0;touch-action:none}#c{flex:3}#m{flex:2}</style></head><body>
+<header><select id="s"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option></select><select id="t"><option>1m</option><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option></select><button id="o" aria-label="Отдалить">−</button><button id="i" aria-label="Приблизить">+</button></header>
+<div id="info"><span id="p">Загрузка…</span><span id="st"></span></div><canvas id="c"></canvas><small>Карта заявок: зелёные — покупка, красные — продажа. История копится с открытия.</small><canvas id="m"></canvas>
+<script>
+const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/';let K=[],H=[],n=50,off=0,run=0;
+const f=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:v<100?3:v<10000?1:0});
+const get=async u=>{const r=await fetch(API+u,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;return r.json()};
+function setup(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);x.font='12px system-ui';return[x,w,h]}
+function scale(x,w,lo,hi,y){for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4;x.fillStyle='#1d2a40';x.fillRect(0,y(v),w-64,1);x.fillStyle='#d1dbea';x.fillText(f(v),w-60,y(v)+4)}}
+function tag(x,w,y,v){x.fillStyle='#f5d76e';x.fillRect(0,y,w-64,1);x.fillRect(w-64,y-9,64,18);x.fillStyle='#111';x.fillText(f(v),w-60,y+4)}
+function chart(){const[x,w,h]=setup($('c'));if(!K.length)return;const end=K.length-off,d=K.slice(Math.max(0,end-n),end).map(a=>a.map(Number));
+let lo=Math.min(...d.map(a=>a[3])),hi=Math.max(...d.map(a=>a[2]));const pad=(hi-lo)*.05||1;lo-=pad;hi+=pad;const ph=h*.78,y=v=>8+(hi-v)/(hi-lo)*(ph-16),st=(w-64)/n,mv=Math.max(...d.map(a=>a[5]))||1;scale(x,w,lo,hi,y);
+d.forEach((a,i)=>{const cx=(i+.5)*st,bw=Math.max(1,st*.7);x.fillStyle=a[4]>=a[1]?'#42d392':'#ff7185';x.fillRect(cx-.5,y(a[2]),1,y(a[3])-y(a[2]));x.fillRect(cx-bw/2,y(Math.max(a[1],a[4])),bw,Math.max(1,Math.abs(y(a[1])-y(a[4]))));const vh=a[5]/mv*(h-ph-20);x.globalAlpha=.5;x.fillRect(cx-bw/2,h-18-vh,bw,vh);x.globalAlpha=1});
+x.fillStyle='#91a0b8';[0,.5,1].forEach(q=>{const a=d[Math.round(q*(d.length-1))],s=new Date(a[0]).toLocaleString('ru-RU',$('t').value=='1d'?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});x.fillText(s,q*(w-64-x.measureText(s).width),h-4)});
+const last=+K.at(-1)[4];if(last>=lo&&last<=hi)tag(x,w,y(last),last)}
+function map(){const[x,w,h]=setup($('m'));if(!H.length)return;const mid=H.at(-1).mid,range=Math.max(...H.map(s=>s.span))*1.2,lo=mid-range,hi=mid+range,y=v=>8+(hi-v)/(hi-lo)*(h-16),cw=(w-64)/60;scale(x,w,lo,hi,y);
+const max=Math.max(...H.flatMap(s=>s.l.map(a=>a[0]*a[1])));
+H.forEach((s,i)=>s.l.forEach(([p,q])=>{if(p<lo||p>hi)return;x.fillStyle=p<s.mid?'#42d392':'#ff7185';x.globalAlpha=.15+.85*Math.sqrt(p*q/max);x.fillRect((60-H.length+i)*cw,y(p),cw+.5,3)}));x.globalAlpha=1;tag(x,w,y(mid),mid)}
+async function load(reset){if(reset){run++;K=[];H=[];off=0;chart();map();$('p').textContent='Загрузка…'}const id=run,s=$('s').value;
+try{const[k,b]=await Promise.all([get(`klines?symbol=${s}&interval=${$('t').value}&limit=300`),get(`depth?symbol=${s}&limit=500`)]);if(id!=run)return;K=k;
+const mid=(+b.bids[0][0]+ +b.asks[0][0])/2,l=[...b.bids,...b.asks].map(a=>a.map(Number)),span=Math.min(mid-+b.bids.at(-1)[0],+b.asks.at(-1)[0]-mid);
+if(!H.length||Date.now()-H.at(-1).at>=4900){H.push({mid,l,span,at:Date.now()});H=H.slice(-60)}
+$('p').textContent=f(+K.at(-1)[4])+' USDT';$('st').textContent='● Binance Spot';$('st').style.color='#42d392';chart();map()}
+catch{if(id==run){$('st').textContent='Нет связи';$('st').style.color='#ff7185'}}}
+const zoom=k=>{n=Math.max(20,Math.min(150,n+k));chart()};$('i').onclick=()=>zoom(-10);$('o').onclick=()=>zoom(10);
+$('s').onchange=$('t').onchange=()=>load(true);let px;$('c').onpointerdown=e=>px=e.clientX;
+$('c').onpointermove=e=>{if(px==null)return;const step=($('c').clientWidth-64)/n,m=Math.trunc((e.clientX-px)/step);if(m){off=Math.max(0,Math.min(K.length-n,off+m));px+=m*step;chart()}};
+$('c').onpointerup=$('c').onpointercancel=()=>px=null;onresize=()=>{chart();map()};load(true);setInterval(load,5000);
+</script></body></html>
