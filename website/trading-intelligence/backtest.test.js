@@ -14,9 +14,9 @@ test("includes costs in buy and hold benchmark",()=>{
  assert.ok(r.buyHoldReturnPct<79);
 });
 test("crossover execution is delayed until the next candle open",()=>{
- const prices=[100,99,98,97,96,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140];
+ const prices=[100,102,104,106,108,110,108,106,104,102,100,98,96,94,92,90,88,86,84,82,80,82,84,86,88,90,92,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,132,134,136,138];
  const r=runEmaCrossoverBacktest(rows(prices),{fastPeriod:3,slowPeriod:8,feeRate:0,slippageRate:0});
- if(r.trades.length)assert.ok(r.trades[0].entryTime>r.startTime);
+ assert.ok(r.trades.length>0);assert.ok(r.trades[0].entryTime>r.trades[0].entrySignalTime);
 });
 test("reports the selected costs and period in the result",()=>{
  const r=runEmaCrossoverBacktest(rows(Array.from({length:80},(_,i)=>100+i)),{fastPeriod:5,slowPeriod:10,feeRate:.002,slippageRate:.001});
