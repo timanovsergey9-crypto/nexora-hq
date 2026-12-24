@@ -51,3 +51,16 @@ test('barcode recall checker uses ProductGuru public endpoint and preserves unkn
   assert.match(match[1], /recallError/);
   assert.match(match[1], /notice_url/);
 });
+
+test('universal offer filters and sorting are available without cross-currency ranking', () => {
+  for (const id of ['filterStore','filterMin','filterMax','filterRating','filterSort','filterComplete']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing filter control: ' + id);
+  }
+  assert.match(match[1], /comparable&&sortMode==="low"/);
+  assert.match(match[1], /comparable&&sortMode==="high"/);
+  assert.match(match[1], /sorted\.length>0\?sorted\.reduce/);
+});
+test('recall notice links are restricted to HTTPS', () => {
+  assert.match(match[1], /u\.protocol==="https:"/);
+  assert.match(match[1], /link\.rel="noopener noreferrer"/);
+});
