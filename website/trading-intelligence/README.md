@@ -33,3 +33,10 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 2. Add watchlists saved locally in the browser.
 3. Add a configurable alert panel (browser notifications only after user permission).
 4. Add tests for data parsing, sorting, empty/error states, and mobile layout.
+
+## Technical indicator engine
+- `indicators.js` contains pure, deterministic EMA, RSI (Wilder), and ATR (Wilder) calculations for Binance kline rows.
+- The dashboard displays BTC/USDT 1-hour indicators using fully closed candles only; the currently forming candle is excluded.
+- A freshness guard labels the snapshot stale when the latest closed candle is older than two hours. Stale values are not labelled as fresh.
+- `indicator-tests.html` is a browser-based deterministic test harness. Open it through a static web server; ES modules may not load from a direct `file://` URL.
+- Indicator values are descriptive measurements, not buy/sell signals. They are not yet backtested or used by strategy engines.
