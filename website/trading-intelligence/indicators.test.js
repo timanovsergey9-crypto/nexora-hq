@@ -28,3 +28,19 @@ test("freshness guard rejects stale and future timestamps",()=>{
  assert.equal(isFresh(1000,400000,1000),false);assert.equal(isFresh(5000,4000,1000),false);
 });
 test("freshness guard accepts recent timestamp",()=>assert.equal(isFresh(399500,400000,1000),true));
+
+test("ATR seeds with the first candle high-low range",()=>{
+ const sample=[
+  [0,"10","12","8","10","1",59999],
+  [60000,"10","13","10","12","1",119999],
+  [120000,"12","12","10","11","1",179999]
+ ];
+ assert.equal(atr(normalizeKlines(sample),2),2.75);
+});
+test("ATR is available with exactly one full period of true ranges",()=>{
+ const sample=[
+  [0,"10","12","8","10","1",59999],
+  [60000,"10","13","10","12","1",119999]
+ ];
+ assert.equal(atr(normalizeKlines(sample),2),3.5);
+});
