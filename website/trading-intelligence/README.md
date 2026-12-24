@@ -54,3 +54,8 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - The dashboard uses the same selected Binance Spot symbol and timeframe as the indicator panel, filters out the currently forming candle, and marks stale snapshots.
 - These definitions are explicit rule-based heuristics. They are not universal definitions, do not predict outcomes, and are not trade instructions.
 - CI runs deterministic unit tests for the structure engine as well as indicator tests and inline dashboard syntax checks.
+
+## Strategy context comparison
+- A transparent context panel compares SCALPING (EMA20 relationship, RSI14 momentum band and ATR as a percentage of price), SMART MONEY (directional agreement among recent structure break, liquidity sweep and FVG observations), and IPDA/ICT (price position relative to the midpoint of the latest confirmed swing range).
+- These are simplified, documented heuristics. The IPDA/ICT range is a proxy, not a full institutional dealing-range implementation. No entry, exit, target or order is generated.
+- Strategy-context rules have deterministic unit tests and share the same closed-candle data snapshot as the structure panel.
