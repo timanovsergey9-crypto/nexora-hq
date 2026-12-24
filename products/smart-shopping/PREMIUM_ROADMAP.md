@@ -50,10 +50,11 @@ Help people choose the genuinely better purchase, not merely the lowest displaye
 ## Delivery sequence
 
 ### Phase A — Trust and comparison correctness
-- Fix unknown-cost handling and ranking.
-- Add exact-model / variant fields, source and checked-at metadata.
-- Add warnings for mixed currencies, incomplete totals and uncertain matches.
-- Add tests for ranking and total calculations.
+- [x] Fix unknown-cost handling: missing delivery/fees stay unknown and are excluded from the known subtotal.
+- [x] Add a user-entered price-check date and explicit not-independently-verified labeling.
+- [x] Keep best-offer ranking disabled when costs are incomplete or currencies differ.
+- [ ] Add structured exact-model / variant matching and source confidence metadata.
+- [ ] Add automated tests for ranking, totals, currencies and malformed links.
 
 ### Phase B — Premium interface
 - Refine responsive layout and accessibility.
