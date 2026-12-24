@@ -1,0 +1,44 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const html = fs.readFileSync('apps/smart-shopping/index.html', 'utf8');
+const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+
+test('Smart Shopping contains one inline application script', () => {
+  assert.ok(match, 'inline script must exist');
+  assert.equal((html.match(/<script>/gi) || []).length, 1);
+});
+
+test('Smart Shopping JavaScript parses without syntax errors', () => {
+  assert.ok(match);
+  assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'smart-shopping.js' }));
+});
+
+test('untrusted offer text is HTML-escaped before rendering', () => {
+  assert.match(match[1], /const\s+\$\s*=|const\s+esc\s*=/);
+  assert.match(match[1], /replace\(\/\[&<>"'\]/);
+  assert.match(match[1], /esc\(o\.store\)/);
+  assert.match(match[1], /esc\(o\.modelNo\)/);
+});
+
+test('best-offer badge requires complete costs and identical product identity', () => {
+  assert.match(match[1], /allCostsKnown=offers\.length>1&&offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
+  assert.match(match[1], /comparable&&identityComparable&&allCostsKnown/);
+});
+
+test('import validates format, size, currency, costs and web URL scheme', () => {
+  for (const fragment of [
+    'file.size>2*1024*1024',
+    'data.format!=="TIMANOV_SMART_SHOPPING"',
+    'Number.isFinite(Number(o.price))',
+    '!/^https?:\\/\\//i.test(url)',
+    'Number.isFinite(delivery)',
+    'Number.isFinite(fees)'
+  ]) assert.ok(match[1].includes(fragment), 'missing import guard: ' + fragment);
+});
+
+test('offers are not ranked by subtotal while any cost is unknown', () => {
+  assert.match(match[1], /!offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
+});
