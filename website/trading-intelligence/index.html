@@ -142,7 +142,7 @@ import {buildStrategyContext} from "./strategy-context.js";
 import {runEmaCrossoverBacktest} from "./backtest.js";
 const symbol=document.getElementById("ind-symbol"),interval=document.getElementById("ind-interval");
 const msStatus=document.getElementById("ms-status"),msError=document.getElementById("ms-error");
-const maxAge={"15m":1800000,"1h":7200000,"4h":28800000,"1d":172800000};
+const maxAge={"1m":180000,"5m":600000,"15m":1800000,"30m":3600000,"1h":7200000,"4h":28800000,"1d":172800000,"1w":1209600000};
 const labels={BOS:"Break of Structure",CHoCH:"Change of Character",STRUCTURE_BREAK_UP:"Initial break up",STRUCTURE_BREAK_DOWN:"Initial break down",BUY_SIDE_LIQUIDITY_SWEEP:"Buy-side liquidity sweep",SELL_SIDE_LIQUIDITY_SWEEP:"Sell-side liquidity sweep",BULLISH_FVG:"Bullish Fair Value Gap",BEARISH_FVG:"Bearish Fair Value Gap"};
 let busy=false,latestClosedCandles=[],lastBacktest=null;
 let latestLiquidityBook=null,liquidityBusy=false,liquidityTimer=null;
