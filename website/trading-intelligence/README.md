@@ -68,3 +68,9 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - The model charges a configurable fee and slippage on entry and exit, uses no leverage, and reports a buy-and-hold benchmark, total return, maximum drawdown, trade count, win rate and profit factor.
 - The current dashboard preset uses 0.10% fee and 0.05% slippage per side, starting notional of 10,000 quote units, and up to 1,000 most recent candles. This is a simplified simulation: it does not model spread, partial fills, market impact, funding, taxes or exchange-specific fee tiers.
 - Backtest results are historical diagnostics, not a forecast or proof of future profitability. Results depend on the selected symbol, timeframe, period and cost assumptions.
+
+## Historical backtest
+- The optional baseline research test uses a long-only EMA20/EMA50 crossover. A signal is evaluated only after a candle closes and is executed at the next candle open.
+- The model charges a configurable fee and slippage on entry and exit, uses no leverage, and reports a buy-and-hold benchmark, total return, maximum drawdown, trade count, win rate and profit factor.
+- The current dashboard preset uses 0.10% fee and 0.05% slippage per side, starting notional of 10,000 quote units, and up to 1,000 most recent candles. This is a simplified simulation: it does not model spread, partial fills, market impact, funding, taxes or exchange-specific fee tiers.
+- Backtest results are historical diagnostics, not a forecast or proof of future profitability. Results depend on the selected symbol, timeframe, period and cost assumptions.
