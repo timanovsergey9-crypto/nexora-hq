@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nexora-hq.eda123.workers.dev/sitemap.xml
+Sitemap: https://timanov.online/sitemap.xml

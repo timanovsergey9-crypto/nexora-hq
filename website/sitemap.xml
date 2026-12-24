@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nexora-hq.eda123.workers.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/portfolio/</loc><priority>0.8</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/quotemaker/</loc><priority>0.9</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/invoice-control/</loc><priority>0.7</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/wedding/</loc><priority>0.7</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/trading-intelligence/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/privacy.html</loc><priority>0.2</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/terms.html</loc><priority>0.2</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/</loc><priority>0.9</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/portfolio/</loc><priority>0.8</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/quotemaker/</loc><priority>0.9</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/invoice-control/</loc><priority>0.7</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/wedding/</loc><priority>0.7</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/privacy.html</loc><priority>0.2</priority></url>
-  <url><loc>https://nexora-hq.eda123.workers.dev/ru/terms.html</loc><priority>0.2</priority></url>
+  <url><loc>https://timanov.online/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://timanov.online/portfolio/</loc><priority>0.8</priority></url>
+  <url><loc>https://timanov.online/quotemaker/</loc><priority>0.9</priority></url>
+  <url><loc>https://timanov.online/invoice-control/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/wedding/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/trading-intelligence/</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://timanov.online/privacy.html</loc><priority>0.2</priority></url>
+  <url><loc>https://timanov.online/terms.html</loc><priority>0.2</priority></url>
+  <url><loc>https://timanov.online/ru/</loc><priority>0.9</priority></url>
+  <url><loc>https://timanov.online/ru/portfolio/</loc><priority>0.8</priority></url>
+  <url><loc>https://timanov.online/ru/quotemaker/</loc><priority>0.9</priority></url>
+  <url><loc>https://timanov.online/ru/invoice-control/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/ru/wedding/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/ru/privacy.html</loc><priority>0.2</priority></url>
+  <url><loc>https://timanov.online/ru/terms.html</loc><priority>0.2</priority></url>
 </urlset>
