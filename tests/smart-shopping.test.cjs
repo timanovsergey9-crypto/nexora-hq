@@ -40,7 +40,7 @@ test('import validates format, size, currency, costs and web URL scheme', () => 
 });
 
 test('offers are not ranked by subtotal while any cost is unknown', () => {
-  assert.match(match[1], /!offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
+  assert.match(match[1], /allCostsKnown=offers\.length>0&&offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
 });
 
 test('barcode recall checker uses ProductGuru public endpoint and preserves unknown status', () => {
