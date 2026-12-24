@@ -6,6 +6,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Product/model label for a comparison.
 - Free-text product search label: users can compare any kind of product rather than being restricted to predefined categories.
 - Manually add store offers and product links.
+- One-click outbound product searches for Ozon, Wildberries, Yandex Market and DNS (Russia), plus Google Shopping and eBay (international); these open retailer search pages and do not claim to fetch or verify live prices.
 - Filter saved offers by store name, minimum/maximum price, seller rating and whether delivery/fees are known; sort by price only when currencies match and all costs are known, or by seller rating.
 - Calculate item price + delivery + additional fees/taxes.
 - Capture brand, exact model number, variant/configuration, delivery destination, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
@@ -17,6 +18,10 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Optional barcode recall lookup through ProductGuru's public read-only API. Shows source-linked authority notices when listed; a missing record is not proof of safety.
 - Export/import comparisons as JSON, with file-size, format, currency, cost and URL validation.
 - RU/EN interface.
+
+## Store search links
+
+The app builds search links from the user's product query for Ozon, Wildberries, Yandex Market, DNS, Google Shopping and eBay. These are ordinary outbound links to retailer/search pages, not marketplace APIs or scraping. Users must verify the exact model, current price, shipping, seller, stock and terms on the destination site before entering an offer.
 
 ## Important data integrity rules
 - No fabricated prices, seller ratings, delivery promises, availability or reviews.
