@@ -47,7 +47,7 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 <div class="card"><div class="muted">Рынков проверено</div><div class="metric" id="scanned">—</div><div class="muted">USDT spot pairs</div></div>
 <div class="card"><div class="muted">Растут за 24 часа</div><div class="metric" id="positive">—</div><div class="muted">Among top 100 by quote volume</div></div>
 </div>
-<section class="panel" id="chart"><div class="panelhead"><div><h2>График рынка</h2><span class="muted">Свечи Binance Spot · отображаются прямо на странице</span></div><div class="tools"><select id="ind-symbol" aria-label="Рынок графика"><option value="BTCUSDT">Bitcoin / USDT</option><option value="ETHUSDT">Ethereum / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">Solana / USDT</option><option value="XRPUSDT">XRP / USDT</option></select><select id="ind-interval" aria-label="Период графика"><option value="15m">15 минут</option><option value="1h" selected>1 час</option><option value="4h">4 часа</option><option value="1d">1 день</option></select></div></div><div class="muted" id="ind-market-label">BTC / USDT · 1 час · последняя закрытая свеча</div><div id="ms-chart" style="width:100%;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:12px" aria-label="Свечной график">Загрузка свечей…</div><div class="data-meta" id="chart-meta">График строится по последним закрытым свечам.</div>
+<section class="panel" id="chart"><div class="panelhead"><div><h2>График рынка</h2><span class="muted">Свечи Binance Spot · отображаются прямо на странице</span></div><div class="tools"><select id="ind-symbol" aria-label="Рынок графика"><option value="BTCUSDT">Bitcoin / USDT</option><option value="ETHUSDT">Ethereum / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">Solana / USDT</option><option value="XRPUSDT">XRP / USDT</option></select><select id="ind-interval" aria-label="Период графика"><option value="15m">15 минут</option><option value="1h" selected>1 час</option><option value="4h">4 часа</option><option value="1d">1 день</option></select></div></div><div class="muted" id="ind-market-label">BTC / USDT · 1 час · последняя закрытая свеча</div><div id="ms-chart" style="width:100%;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:12px" aria-label="Свечной график">Загрузка свечей…</div><div class="data-meta" id="chart-meta">График строится по последним закрытым свечам.</div><div class="data-meta">Подсказка: наведи курсор или коснись свечи, чтобы увидеть время, открытие, максимум, минимум и закрытие.</div>
 <div id="NEXORA_ORDERBOOK_HEATMAP_V1" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1421">
  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
   <strong>Тепловая карта ликвидности стакана</strong>
@@ -247,6 +247,23 @@ function renderStructureChart(candles){
   const title=add("title",{},svg);title.textContent=new Date(Number(c[0])).toLocaleString()+" · O "+o+" H "+h+" L "+l+" C "+cl+" · Vol "+vol;
  });
  const volumeLabel=add("text",{x:44,y:238,fill:"#91a0b8","font-size":10});volumeLabel.textContent="VOLUME";
+ // Interactive crosshair: inspect the exact closed candle under the pointer.
+ const crossV=add("line",{x1:0,y1:10,x2:0,y2:310,stroke:"#dce8f8","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
+ const crossH=add("line",{x1:42,y1:0,x2:990,y2:0,stroke:"#dce8f8","stroke-width":1,"stroke-dasharray":"4 4",opacity:0,"pointer-events":"none"});
+ const readout=add("text",{x:52,y:18,fill:"#edf4ff","font-size":12,"font-weight":600,stroke:"#0b1422","stroke-width":3,"paint-order":"stroke","pointer-events":"none"});
+ readout.textContent="";
+ svg.style.cursor="crosshair";svg.style.touchAction="pan-y";
+ svg.addEventListener("pointermove",event=>{
+  const rect=svg.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  const px=(event.clientX-rect.left)/rect.width*1000,py=(event.clientY-rect.top)/rect.height*320;
+  const index=Math.max(0,Math.min(data.length-1,Math.floor((px-42)/step)));
+  const candle=data[index],x=42+index*step+step/2;
+  crossV.setAttribute("x1",x);crossV.setAttribute("x2",x);crossV.setAttribute("opacity",".8");
+  crossH.setAttribute("y1",Math.max(12,Math.min(200,py)));crossH.setAttribute("y2",Math.max(12,Math.min(200,py)));crossH.setAttribute("opacity",".55");
+  readout.textContent=new Date(Number(candle[0])).toLocaleString()+"  O "+fmt(Number(candle[1]))+"  H "+fmt(Number(candle[2]))+"  L "+fmt(Number(candle[3]))+"  C "+fmt(Number(candle[4]));
+  readout.setAttribute("x",Math.min(990,Math.max(48,x+8)));readout.setAttribute("y",Math.max(18,Math.min(228,py-8)));
+ });
+ svg.addEventListener("pointerleave",()=>{crossV.setAttribute("opacity","0");crossH.setAttribute("opacity","0");readout.textContent="";});
  host.replaceChildren(svg);
 }
 async function loadStructure(){if(busy)return;busy=true;latestClosedCandles=[];lastBacktest=null;msStatus.textContent="ЗАГРУЗКА";msError.textContent="";document.getElementById("bt-error").textContent="";const s=symbol.value,tf=interval.value;try{
