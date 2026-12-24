@@ -61,3 +61,4 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - Strategy-context rules have deterministic unit tests and share the same closed-candle data snapshot as the structure panel.
 
 - A TradingView global-market board provides external daily views for NASDAQ:NDX, SP:SPX, DJ:DJI, TVC:DXY, OANDA:XAUUSD and TVC:USOIL. These are provider widgets, not NEXORA-verified feeds and not inputs to the Binance-based indicator or structure engines.
+- Visitors can export the currently selected market/timeframe's closed Binance candles to CSV locally; no upload or server storage is involved.
