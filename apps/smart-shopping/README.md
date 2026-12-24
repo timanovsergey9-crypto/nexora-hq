@@ -12,6 +12,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Sort offers only when currencies match and every offer has complete cost data; show a lowest-total badge only when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
 - Warn when currencies differ instead of comparing unlike totals.
 - Browser-local persistence; no account or backend.
+- Optional barcode recall lookup through ProductGuru's public read-only API. Shows source-linked authority notices when listed; a missing record is not proof of safety.
 - Export/import comparisons as JSON, with file-size, format, currency, cost and URL validation.
 - RU/EN interface.
 
@@ -33,6 +34,10 @@ Open `index.html` in a modern browser. No build step, dependencies, API keys or 
 4. Add country, shipping destination and tax/duty assumptions.
 5. Add price history only after a reliable source and update schedule exist.
 6. Browser-level interaction tests for mobile layout, form workflows and import/export round trips.
+
+## External data and attribution
+
+Barcode recall checks use the ProductGuru consumer recall dataset API (`https://myproduct.guru`), licensed CC BY 4.0. The UI links to the issuing authority's notice when a record exists. ProductGuru documents browser CORS access and fair-use limits; the app makes one request only after the user enters a barcode. A clean or missing result is not a safety certification. ProductGuru provides recall notices, not retailer prices or purchase offers.
 
 ## Automated checks
 
