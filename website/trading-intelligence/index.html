@@ -246,8 +246,9 @@ async function loadLiquidityBook(){
 let chartVisibleCount=100;
 function renderStructureChart(candles){
  const ns="http://www.w3.org/2000/svg",data=candles.slice(-chartVisibleCount),host=document.getElementById("ms-chart");
- const high=Math.max(...data.map(x=>Number(x[2]))),low=Math.min(...data.map(x=>Number(x[3]))),maxVol=Math.max(...data.map(x=>Number(x[5])),1);
+ let high=Math.max(...data.map(x=>Number(x[2]))),low=Math.min(...data.map(x=>Number(x[3])));const maxVol=Math.max(...data.map(x=>Number(x[5])),1);
  const book=latestLiquidityBook&&latestLiquidityBook.symbol===document.getElementById("ind-symbol").value&&Date.now()-latestLiquidityBook.receivedAt<30000?latestLiquidityBook:null;
+ if(book){const mid=(book.bids[0].price+book.asks[0].price)/2;high=Math.max(high,mid);low=Math.min(low,mid);}
  const range=Math.max(high-low,Number.EPSILON),svg=document.createElementNS(ns,"svg");
  svg.setAttribute("viewBox","0 0 1000 420");svg.setAttribute("role","img");svg.setAttribute("aria-label","Candlestick chart with live mid price, order book liquidity levels and volume");svg.style.width="100%";svg.style.height="auto";svg.style.display="block";
  const add=(tag,attrs,parent=svg)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));parent.append(el);return el;};
@@ -294,7 +295,7 @@ function renderStructureChart(candles){
   const index=Math.max(0,Math.min(data.length-1,Math.floor((px-42)/step)));
   const candle=data[index],x=42+index*step+step/2;
   crossV.setAttribute("x1",x);crossV.setAttribute("x2",x);crossV.setAttribute("opacity",".8");
-  crossH.setAttribute("y1",Math.max(12,Math.min(200,py)));crossH.setAttribute("y2",Math.max(12,Math.min(200,py)));crossH.setAttribute("opacity",".55");
+  crossH.setAttribute("y1",Math.max(22,Math.min(262,py)));crossH.setAttribute("y2",Math.max(12,Math.min(200,py)));crossH.setAttribute("opacity",".55");
   readout.textContent=new Date(Number(candle[0])).toLocaleString()+"  O "+fmt(Number(candle[1]))+"  H "+fmt(Number(candle[2]))+"  L "+fmt(Number(candle[3]))+"  C "+fmt(Number(candle[4]));
   readout.setAttribute("x",Math.min(990,Math.max(48,x+8)));readout.setAttribute("y",Math.max(18,Math.min(275,py-8)));
  };
