@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test indicators.test.js"
+    "test": "node --test indicators.test.js && node validate-dashboard.mjs"
   }
 }
