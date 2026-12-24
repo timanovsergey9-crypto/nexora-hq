@@ -53,8 +53,9 @@ Help people choose the genuinely better purchase, not merely the lowest displaye
 - [x] Fix unknown-cost handling: missing delivery/fees stay unknown and are excluded from the known subtotal.
 - [x] Add a user-entered price-check date and explicit not-independently-verified labeling.
 - [x] Keep best-offer ranking disabled when costs are incomplete or currencies differ.
-- [ ] Add structured exact-model / variant matching and source confidence metadata.
-- [ ] Add automated tests for ranking, totals, currencies and malformed links.
+- [x] Add structured brand, exact model number and variant fields; disable lowest-total badge unless identity matches across offers.
+- [ ] Add source confidence metadata.
+- [ ] Add automated tests for ranking, totals, currencies and malformed links (JavaScript syntax has been checked; functional browser tests remain pending).
 
 ### Phase B — Premium interface
 - Refine responsive layout and accessibility.
@@ -81,6 +82,7 @@ Help people choose the genuinely better purchase, not merely the lowest displaye
 - Publish the app separately from the public marketing site only after release checks.
 
 ## Current implementation status
+- Offer entry now captures brand, required exact model number and optional variant/configuration. A lowest-total badge is withheld unless all offers have matching, explicitly entered identity details, known delivery/fees and the same currency.
 - Standalone bilingual browser MVP exists at `apps/smart-shopping/index.html`.
 - It currently supports manual offer entry and browser-local storage.
 - It does not yet have real product search, live retailer feeds, accounts, server storage or production access control.
