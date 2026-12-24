@@ -78,3 +78,10 @@ test('store search links cover Russian retailers and international discovery wit
     'a.rel="noopener noreferrer"'
   ]) assert.ok(match[1].includes(fragment), 'missing safe store search behavior: ' + fragment);
 });
+
+
+test('provider API credentials are never embedded in the public browser app', () => {
+  assert.ok(!html.includes('Authorization: Bearer pa_'));
+  assert.ok(!html.includes('pa_live_'));
+  assert.ok(!html.includes('PRICEAPI_KEY'));
+});
