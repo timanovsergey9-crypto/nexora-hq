@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="NEXORA Trading Intelligence — NASDAQ-100 market views, global markets and transparent Binance Spot research tools.">
+<meta name="description" content="NEXORA Trading Intelligence — бесплатный торговый терминал для всех: графики, мировые рынки, Binance Spot и аналитика без подписок.">
 <title>NEXORA Trading Intelligence | NASDAQ-100 & Crypto</title>
 <style>
 :root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#0d1421;--line:#243047;--muted:#91a0b8;--text:#eef3ff;--cyan:#54d6d0;--green:#42d392;--red:#ff7185}
@@ -38,9 +38,9 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 @media(max-width:520px){.app-nav a{font-size:12px;padding:8px 9px}.app-nav b{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.metric{font-size:19px}.panel{padding:13px}#ms-chart{min-height:220px}}
 </style></head>
 <body><aside class="app-sidebar"><div class="app-brand">NEXORA <span>TERMINAL</span></div><nav class="app-nav" aria-label="Главная навигация"><a class="active" href="#overview"><b>⌂</b>Обзор</a><a href="#chart"><b>⌁</b>График</a><a href="#global-markets"><b>⌁</b>Индексы</a><a href="#markets"><b>▦</b>Тепловая карта</a><a href="#scanner"><b>⌕</b>Сканер</a><a href="#analytics"><b>◈</b>Аналитика</a></nav><div class="sidebar-foot">NEXORA TRADING TERMINAL<br>Данные рынка без торговых ключей</div></aside><main>
-<div class="top" id="overview"><div><div class="brand">NEXORA <span>INTELLIGENCE</span></div><div class="sub">TRADING TERMINAL · MARKET OVERVIEW</div></div><div class="actions"><span class="status" id="status">● ПОДКЛЮЧЕНИЕ</span><button id="refresh" class="primary">Обновить данные</button></div></div>
+<div class="top" id="overview"><div><div class="brand">NEXORA <span>INTELLIGENCE</span></div><div class="sub">TRADING TERMINAL · MARKET OVERVIEW</div></div><div class="actions"><span class="status">БЕСПЛАТНО ДЛЯ ВСЕХ · БЕЗ ПОДПИСКИ</span><span class="status" id="status">● ПОДКЛЮЧЕНИЕ</span><button id="refresh" class="primary">Обновить данные</button></div></div>
 <h1>Торговый терминал<br><span style="color:var(--cyan)">весь рынок — на одном экране.</span></h1>
-<p class="lead">Начни с обзора и графика. Ликвидность и сканер — рядом; профессиональные инструменты можно открыть по мере необходимости. Это аналитика, а не сигналы для покупки или продажи.</p>
+<p class="lead">Полный доступ открыт каждому: графики, рынки, тепловые карты и аналитика — бесплатно, без регистрации и подписки. Это аналитика, а не сигналы для покупки или продажи.</p>
 <div class="grid">
 <div class="card"><div class="muted">Биткоин / USDT</div><div class="metric" id="btc">—</div><div class="muted" id="btcchange">Waiting for market data</div></div>
 <div class="card"><div class="muted">Эфир / USDT</div><div class="metric" id="eth">—</div><div class="muted" id="ethchange">Waiting for market data</div></div>
@@ -75,7 +75,7 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 </details>
 <div class="notice"><b>Важно:</b> это справочная аналитика, а не команда покупать или продавать. Цены могут быстро меняться. Данные крипторынка поступают из публичного API Binance. Торговые операции и подключение кошелька отсутствуют.</div>
 <details class="panel"><summary><b>Как пользоваться и откуда берутся данные</b></summary><ul class="muted" style="line-height:1.9;padding-left:20px"><li><b>NASDAQ-100 and global markets:</b> charts, heatmap and macro symbols are supplied by TradingView. Coverage and quote delays depend on the selected feed; NEXORA does not independently verify those widget values.</li><li><b>Crypto scanner:</b> Binance Spot USDT pairs only. The percentage change is a rolling 24-hour statistic. The list is ranked by quote volume and limited to the top 100 eligible pairs.</li><li><b>Crypto heatmap:</b> tile colour shows rolling 24-hour price change; tile size is a relative quote-volume band, not market capitalization or order-book liquidity.</li><li><b>Indicators:</b> EMA 20, RSI 14 and ATR 14 are calculated from closed Binance candles. Select a market and timeframe; stale data is explicitly marked.</li><li><b>Market structure:</b> swing levels require right-side confirmation candles. BOS/CHoCH, liquidity sweeps and FVGs follow the documented rules and can differ from other traders’ definitions.</li><li><b>Strategy comparison:</b> SCALPING, SMART MONEY and IPDA/ICT cards summarize simplified conditions. They are not validated trading systems and do not generate orders, entries, exits or targets.</li><li><b>Watchlist and preferences:</b> saved locally in this browser only. Clearing site data or changing devices will remove the local list.</li><li><b>Privacy:</b> no exchange credentials, wallet connection or trading permission is requested. No trade can be placed from this dashboard.</li></ul></details>
-<div class="footer"><a href="../" style="color:var(--cyan)">NEXORA home</a> · NEXORA Trading Intelligence · Бесплатная бета · Без подключения счёта · Без торговых ключей</div>
+<div class="footer"><a href="../" style="color:var(--cyan)">NEXORA home</a> · NEXORA Trading Intelligence · Бесплатно для всех · Без подписок и регистрации · Без подключения счёта и торговых ключей</div>
 </main>
 <script>
 const API='https://data-api.binance.vision/api/v3';
