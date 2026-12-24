@@ -39,7 +39,8 @@ jobs:
           test -f website/trading-intelligence/backtest.test.js
           test -f website/trading-intelligence/indicator-tests.html
           grep -q 'from "./indicators.js"' website/trading-intelligence/index.html
-          grep -q 'NASDAQ100' website/trading-intelligence/index.html
+          grep -q 'NASDAQ-100' website/trading-intelligence/index.html
+          grep -q 'NASDAQ:NDX' website/trading-intelligence/index.html
           grep -q 'market-structure.js' website/trading-intelligence/index.html
           grep -q 'strategy-context.js' website/trading-intelligence/index.html
           grep -q 'backtest.js' website/trading-intelligence/index.html
