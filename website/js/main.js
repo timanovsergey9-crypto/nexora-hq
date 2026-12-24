@@ -18,6 +18,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
   }
 
+
+  // Premium entrance motion, enabled only when the user has not requested reduced motion.
+  const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (motionOK && 'IntersectionObserver' in window) {
+    document.body.classList.add('reveal-ready');
+    const revealTargets = document.querySelectorAll(
+      '.section-heading, .product-card, .principle, .about-panel, .contact-inner, .feedback-panel, .hero-copy, .hero-art'
+    );
+    revealTargets.forEach((element, index) => {
+      element.classList.add('reveal-on-scroll');
+      if (element.matches('.product-card')) element.classList.add('reveal-delay-' + ((index % 3) + 1));
+    });
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    revealTargets.forEach(element => revealObserver.observe(element));
+  }
+
+  // Subtle pointer-responsive light on product cards; disabled on touch devices.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointermove', event => {
+      const card = event.target.closest('.product-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--pointer-x', ((event.clientX - rect.left) / rect.width * 100) + '%');
+      card.style.setProperty('--pointer-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
+    }, { passive: true });
+  }
+
   const grid = document.getElementById('product-grid');
   if (!grid) return;
   fetch('/products.json', { headers: { Accept: 'application/json' } })
