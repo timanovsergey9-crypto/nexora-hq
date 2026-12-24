@@ -31,6 +31,9 @@ jobs:
         run: |
           test -f website/trading-intelligence/index.html
           test -f website/trading-intelligence/indicators.js
+          test -f website/trading-intelligence/market-structure.js
+          test -f website/trading-intelligence/market-structure.test.js
           test -f website/trading-intelligence/indicator-tests.html
           grep -q 'from "./indicators.js"' website/trading-intelligence/index.html
           grep -q 'NASDAQ100' website/trading-intelligence/index.html
+          grep -q 'market-structure.js' website/trading-intelligence/index.html
