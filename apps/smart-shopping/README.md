@@ -50,6 +50,19 @@ Barcode recall checks use the ProductGuru consumer recall dataset API (`https://
 
 GitHub Actions runs dependency-free Node.js regression checks for JavaScript syntax, safe text rendering, import validation and conservative offer ranking when Smart Shopping files change. These checks do not replace real-browser usability testing.
 
+## Candidate for live retailer prices (not connected yet)
+
+PriceAPI documents a buyer-side search endpoint for Ozon, Wildberries, Yandex Market, DNS and other Russian/international stores. Its published free allowance is 1,000 successful responses in the first month after email verification and 100 per month afterward; a paid plan is optional once the free quota is exhausted. Search results consume quota by result count (one response per 10 products), so a broad multi-store search can use the allowance quickly. The provider requires a bearer API key and explicitly says not to put that key in browser code.
+
+Integration decision:
+- Treat PriceAPI as a candidate, not an active data source. No account or API key has been created or connected.
+- Do not place a provider key in `index.html`, browser storage, public GitHub files or query-string URLs.
+- A secure server-side proxy is required before connecting it; the proxy must keep the key as a server secret, validate allowed store domains and queries, limit request volume, and return provider cost and checked_at metadata.
+- Search should be user-triggered and single-store by default; show the quota cost before expanding to more stores. Never silently consume credits.
+- Keep the existing manual-entry and outbound-search workflow available if the provider is unavailable or the free quota is exhausted.
+
+Provider documentation: https://priceapi.ru/docs (authorization, search endpoint, result schema, quota accounting and error codes); https://priceapi.ru/ (published free allowance and plans). Free usage is limited, not an unlimited free API.
+
 ## Retail data-source constraints
 - Ozon Seller API is designed for a seller's own account and requires seller credentials; Ozon describes independent market-wide Statistics API access as a commercial request process.
 - Wildberries price endpoints return a seller's own catalog/prices and require a seller API token.
