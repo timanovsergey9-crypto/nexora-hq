@@ -24,7 +24,7 @@ test('untrusted offer text is HTML-escaped before rendering', () => {
 });
 
 test('best-offer badge requires complete costs and identical product identity', () => {
-  assert.match(match[1], /allCostsKnown=offers\\.length>0&&offers\\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
+  assert.match(match[1], /allCostsKnown=offers\.length>0&&offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
   assert.match(match[1], /comparable&&identityComparable&&allCostsKnown/);
 });
 
