@@ -35,7 +35,12 @@ h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:12px 0}.lead{color:var
   <span>Яркость = относительный объём заявок в выбранном снимке стакана</span>
  </div>
  <div class="data-meta" id="liq-meta">Зоны появятся после получения стакана.</div>
- <p class="muted" style="margin:8px 0 0">Источник: публичный стакан Binance USDⓈ-M Futures, снимок до 1000 уровней. Это текущие лимитные заявки одной биржи, а не история ликвидности и не прогноз ликвидаций. Заявки могут быть сняты или изменены.</p>
+ <div style="margin-top:12px">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:13px">Накопление ликвидности во времени</strong><span class="muted" id="liq-history-meta">Сбор начнётся после подключения данных</span></div>
+  <div id="liq-history-chart" style="margin-top:8px;min-height:180px;border:1px solid var(--line);border-radius:8px;background:#080e18;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px">Ожидание первого снимка…</div>
+  <div class="muted" style="display:flex;justify-content:space-between;margin-top:5px"><span>−1% от средней цены</span><span>Цена / середина</span><span>+1%</span></div>
+ </div>
+ <p class="muted" style="margin:8px 0 0">Источник: публичный стакан Binance USDⓈ-M Futures. Текущий снимок обновляется каждые 15 секунд; история накапливается только пока эта страница открыта (до 15 минут), без серверного хранения. Это лимитные заявки, а не Coinglass liquidation heatmap: ликвидационные уровни здесь не вычисляются. Заявки могут быть сняты или изменены.</p>
 </div><p class="muted">Выбери инструмент и период. График не требует перехода на TradingView. Сейчас здесь доступны криптовалютные пары Binance; индексы NASDAQ отображаются отдельно как внешний источник.</p></section>
 <details class="panel"><summary><b>Индексы и мировые рынки</b><span class="muted"> NASDAQ-100 · S&P 500 · Dow Jones · DXY · золото · нефть</span></summary><p class="muted">Для этих индексов пока нет собственного независимого потока котировок NEXORA. Данные предоставляет TradingView; открытие источника переводит на сайт поставщика. Эти данные не используются в расчёте криптоиндикаторов.</p><p><a href="https://www.tradingview.com/symbols/NASDAQ-NDX/" target="_blank" rel="noopener">Открыть NASDAQ-100 на TradingView</a></p><p><a href="https://www.tradingview.com/heatmap/stock/?dataset=NASDAQ100" target="_blank" rel="noopener">Открыть тепловую карту NASDAQ-100</a></p></details>
 
@@ -122,6 +127,41 @@ const maxAge={"15m":1800000,"1h":7200000,"4h":28800000,"1d":172800000};
 const labels={BOS:"Break of Structure",CHoCH:"Change of Character",STRUCTURE_BREAK_UP:"Initial break up",STRUCTURE_BREAK_DOWN:"Initial break down",BUY_SIDE_LIQUIDITY_SWEEP:"Buy-side liquidity sweep",SELL_SIDE_LIQUIDITY_SWEEP:"Sell-side liquidity sweep",BULLISH_FVG:"Bullish Fair Value Gap",BEARISH_FVG:"Bearish Fair Value Gap"};
 let busy=false,latestClosedCandles=[],lastBacktest=null;
 let latestLiquidityBook=null,liquidityBusy=false,liquidityTimer=null;
+let liquidityHistory=[];
+function renderLiquidityHistory(){
+ const host=document.getElementById("liq-history-chart"),meta=document.getElementById("liq-history-meta");
+ if(!host||!meta)return;
+ const samples=liquidityHistory.slice(-60);
+ meta.textContent=samples.length+" снимков · шаг 15 сек · "+(samples.length?new Date(samples[0].receivedAt).toLocaleTimeString()+" — "+new Date(samples.at(-1).receivedAt).toLocaleTimeString():"нет данных");
+ if(!samples.length){host.textContent="Ожидание первого снимка…";return;}
+ const rows=40,cols=60,rangePct=1;
+ const grid=samples.map(sample=>{
+  const bins=Array(rows).fill(0);
+  for(const level of [...sample.bids,...sample.asks]){
+   const pct=(level.price/sample.mid-1)*100;if(Math.abs(pct)>rangePct)continue;
+   const row=Math.max(0,Math.min(rows-1,Math.floor((rangePct-pct)/(2*rangePct)*rows)));
+   bins[row]+=level.price*level.qty;
+  }
+  return bins;
+ });
+ const max=Math.max(1,...grid.flat()),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 600 200");svg.setAttribute("preserveAspectRatio","none");svg.style.width="100%";svg.style.height="190px";
+ const cellW=600/cols,cellH=200/rows;
+ for(let c=0;c<cols;c++){
+  const sampleIndex=Math.max(0,grid.length-cols+c),bins=grid[sampleIndex];
+  for(let r=0;r<rows;r++){
+   const value=bins[r];if(!value)continue;
+   const intensity=Math.sqrt(value/max),color=r>=rows/2?"66,211,154":"255,113,133";
+   const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+   rect.setAttribute("x",c*cellW);rect.setAttribute("y",r*cellH);rect.setAttribute("width",cellW+.4);rect.setAttribute("height",cellH+.4);
+   rect.setAttribute("fill","rgba("+color+","+Math.min(.95,.12+intensity*.83)+")");svg.append(rect);
+  }
+ }
+ const midline=document.createElementNS("http://www.w3.org/2000/svg","line");
+ midline.setAttribute("x1",0);midline.setAttribute("x2",600);midline.setAttribute("y1",100);midline.setAttribute("y2",100);midline.setAttribute("stroke","#eef3ff");midline.setAttribute("stroke-dasharray","4 4");midline.setAttribute("opacity",".65");svg.append(midline);
+ host.replaceChildren(svg);
+}
+
 async function loadLiquidityBook(){
  if(liquidityBusy)return;liquidityBusy=true;
  const selected=document.getElementById("ind-symbol").value;
@@ -135,6 +175,11 @@ async function loadLiquidityBook(){
   const asks=book.asks.map(x=>({price:Number(x[0]),qty:Number(x[1]),side:"ask"})).filter(x=>x.price>0&&x.qty>0&&Number.isFinite(x.price*x.qty));
   if(!bids.length||!asks.length)throw new Error("Нет корректных уровней стакана");
   latestLiquidityBook={symbol:selected,bids,asks,receivedAt:Date.now(),lastUpdateId:book.lastUpdateId??null};
+  const mid=(bids[0].price+asks[0].price)/2;
+  if(!Number.isFinite(mid)||mid<=0)throw new Error("Некорректная средняя цена стакана");
+  liquidityHistory.push({symbol:selected,bids,asks,mid,receivedAt:latestLiquidityBook.receivedAt});
+  liquidityHistory=liquidityHistory.filter(x=>x.symbol===selected&&Date.now()-x.receivedAt<=15*60*1000).slice(-60);
+  renderLiquidityHistory();
   status.textContent="● СТАКАН ПОЛУЧЕН";status.style.color="#42d392";
   const bidTotal=bids.reduce((a,x)=>a+x.price*x.qty,0),askTotal=asks.reduce((a,x)=>a+x.price*x.qty,0);
   meta.textContent="Обновлено: "+new Date(latestLiquidityBook.receivedAt).toLocaleTimeString()+" · "+bids.length+" BID / "+asks.length+" ASK уровней · в снимке: BID "+money(bidTotal)+" / ASK "+money(askTotal)+" USDT";
