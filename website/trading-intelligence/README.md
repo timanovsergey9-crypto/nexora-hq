@@ -47,3 +47,10 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 
 - The main equity-market visual now includes a TradingView Advanced Chart for `NASDAQ:NDX` (the NASDAQ-100 index itself, not QQQ) and a separate NASDAQ-100 constituents heatmap. Both are third-party visual widgets; neither is an independent NEXORA calculation source.
 - A browser-local watchlist lets visitors star markets and filter the scanner to saved symbols. It stores only the selected market symbols in local storage; no account or cloud sync is used.
+
+## Market structure context engine
+- market-structure.js calculates confirmed swing highs/lows, close-based structure breaks (BOS/CHoCH), wick-and-close liquidity sweeps, and three-candle Fair Value Gaps.
+- Swing pivots are not shown until the configured right-side confirmation candles have closed. The event is timestamped at the confirmation candle, not backdated to the pivot.
+- The dashboard uses the same selected Binance Spot symbol and timeframe as the indicator panel, filters out the currently forming candle, and marks stale snapshots.
+- These definitions are explicit rule-based heuristics. They are not universal definitions, do not predict outcomes, and are not trade instructions.
+- CI runs deterministic unit tests for the structure engine as well as indicator tests and inline dashboard syntax checks.
