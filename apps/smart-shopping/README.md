@@ -6,7 +6,9 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Product/model label for a comparison.
 - Manually add store offers and product links.
 - Calculate item price + delivery + additional fees/taxes.
-- Capture seller rating, delivery estimate, returns/warranty and model/SKU.
+- Capture seller rating, delivery estimate, returns/warranty, model/SKU and a user-entered price-check date.
+- Clearly label offers as user-entered and not independently verified.
+- Warn when delivery or other fees are unknown; display the known subtotal without presenting it as a confirmed final price.
 - Sort offers by total cost when currencies match.
 - Warn when currencies differ instead of comparing unlike totals.
 - Browser-local persistence; no account or backend.
