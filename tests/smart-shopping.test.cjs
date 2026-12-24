@@ -85,3 +85,13 @@ test('provider API credentials are never embedded in the public browser app', ()
   assert.ok(!html.includes('pa_live_'));
   assert.ok(!html.includes('PRICEAPI_KEY'));
 });
+
+
+test('best-offer badge requires a recent explicit price-check date', () => {
+  assert.ok(match[1].includes('priceDatesFresh'));
+  assert.ok(match[1].includes('o.checkedAt'));
+  assert.ok(match[1].includes('7*86400000'));
+  assert.ok(match[1].includes('&&priceDatesFresh&&sorted.length>0'));
+  assert.ok(match[1].includes('missingPriceDate'));
+  assert.ok(match[1].includes('stalePrice'));
+});
