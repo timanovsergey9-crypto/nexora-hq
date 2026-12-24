@@ -61,7 +61,7 @@ Help people choose the genuinely better purchase, not merely the lowest displaye
 - Refine responsive layout and accessibility.
 - Add search results, product detail and side-by-side comparison states.
 - Add clear loading, empty, offline and error states.
-- Add saved comparison export/import as a user-controlled fallback.
+- [x] Add saved comparison export/import as a user-controlled JSON fallback.
 
 ### Phase C — Real product discovery
 - Evaluate free, permitted catalogue sources for electronics and appliances.
@@ -82,7 +82,9 @@ Help people choose the genuinely better purchase, not merely the lowest displaye
 - Publish the app separately from the public marketing site only after release checks.
 
 ## Current implementation status
-- Offer entry now captures brand, required exact model number and optional variant/configuration. A lowest-total badge is withheld unless all offers have matching, explicitly entered identity details, known delivery/fees and the same currency.
+- Offer entry now captures brand, required exact model number and optional variant/configuration.
+- Comparison data can be exported/imported as JSON; imports validate format, size, currencies, costs and product URLs.
+- The inline JavaScript passes a syntax compilation check; interactive browser testing remains outstanding. A lowest-total badge is withheld unless all offers have matching, explicitly entered identity details, known delivery/fees and the same currency.
 - Standalone bilingual browser MVP exists at `apps/smart-shopping/index.html`.
 - It currently supports manual offer entry and browser-local storage.
 - It does not yet have real product search, live retailer feeds, accounts, server storage or production access control.
