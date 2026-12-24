@@ -1,26 +1,47 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA Терминал</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA Trading Intelligence</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#090d16;color:#eef3ff;font:15px system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-section{flex:1;min-height:0;display:none;flex-direction:column}section.on{display:flex}iframe{flex:1;border:0;width:100%}
-nav{display:flex;background:#111827;border-top:1px solid #243047}button{background:none;border:0;color:#91a0b8;font-size:14px;padding:12px 4px}nav button{flex:1}nav .on{color:#54d6d0;font-weight:700}
-.bar{display:flex;gap:6px;overflow-x:auto;padding:8px}.bar button{background:#152036;border-radius:16px;white-space:nowrap;padding:7px 14px}.bar .on{background:#54d6d0;color:#06111c}
-#list{overflow:auto;padding:0 10px}.w{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #1d2a40}.w small{display:block;color:#91a0b8}</style></head><body>
-<section class="on"><iframe id="crypto" src="mobile.html" title="Крипто"></iframe></section>
-<section><div class="bar" id="syms"></div><iframe id="tv" title="Индексы и металлы"></iframe></section>
-<section><div class="bar"><b>Крупнейшие заявки рядом с ценой</b></div><div id="list">Загрузка…</div></section>
-<nav><button class="on">Крипто</button><button>Индексы и металлы</button><button>Крупные заявки</button></nav>
+header{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #243047}header a{color:#fff;text-decoration:none;font-size:22px}header b{flex:1}
+button,input{background:#152036;color:#eef3ff;border:1px solid #2a3d55;border-radius:10px;padding:8px 12px;font-size:14px}.on{color:#54d6d0;border-color:#54d6d0;font-weight:700}
+p{margin:0;padding:6px 10px;color:#91a0b8;font-size:13px}section{flex:1;min-height:0;display:none;flex-direction:column}section.show{display:flex}iframe{flex:1;border:0;width:100%}
+.bar{display:flex;gap:6px;overflow-x:auto;padding:4px 10px;flex:none}.bar button{white-space:nowrap}input{margin:6px 10px}.list{overflow:auto;flex:1}
+.w{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid #1d2a40;border-radius:0;background:none;padding:11px 12px}.w small{display:block;color:#91a0b8}.w span:last-child{text-align:right}
+nav{display:flex;border-top:1px solid #243047}nav button{flex:1;border:0;border-radius:0;padding:12px 2px;background:#111827}</style></head><body>
+<header><a id="home" href="/ru/">←</a><b>NEXORA Trading Intelligence</b><button id="lang">EN</button></header>
+<p id="hint"></p>
+<section><input id="q"><div class="bar" id="sort"></div><div class="list" id="market"></div></section>
+<section><iframe id="chart" src="mobile.html"></iframe></section>
+<section><div class="bar" id="syms"></div><iframe id="tv"></iframe></section>
+<section><div class="list" id="walls"></div></section>
+<nav></nav>
 <script>
-const $=id=>document.getElementById(id),S=document.querySelectorAll('section'),N=document.querySelectorAll('nav button');let tab=0;
-const M=[['Nasdaq 100','OANDA:NAS100USD'],['S&P 500','OANDA:SPX500USD'],['Dow 30','OANDA:US30USD'],['Золото','OANDA:XAUUSD'],['Серебро','OANDA:XAGUSD'],['Платина','OANDA:XPTUSD']];
-function show(i,b){$('tv').src='https://s.tradingview.com/widgetembed/?symbol='+encodeURIComponent(M[i][1])+'&interval=15&theme=dark&style=1&locale=ru';[...$('syms').children].forEach(x=>x.classList.toggle('on',x==b))}
-M.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i,b);$('syms').append(b)});
-$('crypto').onload=()=>{const a=$('crypto').contentDocument.querySelector('header a');if(a)a.target='_top'};
-N.forEach((b,i)=>b.onclick=()=>{tab=i;N.forEach((x,k)=>{x.classList.toggle('on',k==i);S[k].classList.toggle('on',k==i)});if(i==1&&!$('tv').src)show(0,$('syms').children[0]);if(i==2)scan()});
-let busy=false;
+const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api/v3/',S=document.querySelectorAll('section');
+let lang='ru',tab=0,sort=0,idx=0,T=[],busy=false;try{lang=localStorage.lang||'ru'}catch{}
+const L={ru:{tabs:['Рынок','График','Индексы и металлы','Заявки'],sort:['По объёму','Растут','Падают'],hint:['Нажмите на монету — откроется её график.','🔥 Карта в списке периодов показывает, где стоят заявки.','Цены индексов и металлов. График TradingView.','Самые крупные заявки. Нажмите, чтобы открыть график.'],find:'Поиск монеты, например BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Золото','Серебро','Платина'],buy:'Покупка',sell:'Продажа',vol:'объём',err:'Нет связи с Binance',load:'Загрузка…',k:' тыс',m:' млн'},
+en:{tabs:['Market','Chart','Indices & metals','Orders'],sort:['By volume','Gainers','Losers'],hint:['Tap a coin to open its chart.','Choose 🔥 Heatmap in the period list to see where orders sit.','Index and metal prices. Chart by TradingView.','Largest orders. Tap one to open its chart.'],find:'Find a coin, e.g. BTC',idx:['Nasdaq 100','S&P 500','Dow 30','Gold','Silver','Platinum'],buy:'Buy',sell:'Sell',vol:'volume',err:'Cannot reach Binance',load:'Loading…',k:'K',m:'M'}};
+const t=()=>L[lang],num=v=>v.toLocaleString(lang,{maximumFractionDigits:v<1?6:2}),usd=v=>'$'+(v>=1e6?(v/1e6).toFixed(1)+t().m:Math.round(v/1e3)+t().k);
+const get=async u=>{const r=await fetch(API+u,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;return r.json()};
+function buttons(box,names,active,fn){box.replaceChildren(...names.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.className=i==active?'on':'';b.onclick=()=>fn(i);return b}))}
+function go(i){tab=i;S.forEach((s,k)=>s.classList.toggle('show',k==i));buttons(document.querySelector('nav'),t().tabs,i,go);$('hint').textContent=t().hint[i];if(i==2&&!$('tv').src)show(idx);if(i==3)scan()}
+function show(i){idx=i;buttons($('syms'),t().idx,i,show);const s=['NAS100USD','SPX500USD','US30USD','XAUUSD','XAGUSD','XPTUSD'][i];$('tv').src=`https://s.tradingview.com/widgetembed/?symbol=OANDA%3A${s}&interval=15&theme=dark&style=1&locale=${lang}`}
+function open(sym){const w=$('chart').contentWindow,d=w.document,s=d.getElementById('s');
+// шаг группировки заявок для монет, которых нет в таблице графика
+if(!['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT'].includes(sym)){const p=+(T.find(x=>x.symbol==sym)||{}).lastPrice||1;w.Object.prototype[sym]=10**Math.floor(Math.log10(p*.0005))}
+if(![...s.options].some(o=>o.value==sym))s.add(new w.Option(sym,sym));s.value=sym;s.onchange();go(1)}
+function row(sym,left,right){const b=document.createElement('button');b.className='w';b.innerHTML=`<span>${left}</span><span>${right}</span>`;b.onclick=()=>open(sym);return b}
+function market(){const q=$('q').value.trim().toUpperCase(),key=x=>sort?+x.priceChangePercent*(sort==1?1:-1):+x.quoteVolume;
+$('market').replaceChildren(...T.filter(x=>x.symbol.includes(q)).sort((a,b)=>key(b)-key(a)).slice(0,50).map(x=>{const c=+x.priceChangePercent;return row(x.symbol,`<b>${x.symbol.slice(0,-4)}</b><small>${t().vol} ${usd(+x.quoteVolume)}</small>`,`${num(+x.lastPrice)}<small style="color:${c<0?'#ff7185':'#42d392'}">${c>0?'+':''}${c.toFixed(2)}%</small>`)}))}
+async function tickers(){try{T=(await get('ticker/24hr')).filter(x=>/^[A-Z0-9]+USDT$/.test(x.symbol)&&+x.quoteVolume>3e6&&+x.count>0&&!/^(USDC|FDUSD|TUSD|EUR|USD1)USDT$/.test(x.symbol));market()}catch{$('market').textContent=t().err}}
 async function scan(){if(busy)return;busy=true;try{
-const all=await Promise.all(['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'].map(async c=>{const r=await fetch(`https://data-api.binance.vision/api/v3/depth?symbol=${c}USDT&limit=500`,{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;const d=await r.json(),mid=(+d.bids[0][0]+ +d.asks[0][0])/2;
-return[['Покупка','#42d392',d.bids],['Продажа','#ff7185',d.asks]].map(([t,col,l])=>{const[p,q]=l.reduce((a,b)=>a[0]*a[1]>b[0]*b[1]?a:b);return{c,t,col,p:+p,u:p*q,far:(p/mid-1)*100}})}));
-$('list').innerHTML=all.flat().sort((a,b)=>b.u-a.u).map(w=>`<div class="w"><div><b>${w.c}</b> <span style="color:${w.col}">${w.t}</span><small>цена ${w.p.toLocaleString('ru-RU',{maximumFractionDigits:5})}</small></div><div style="text-align:right"><b>$${Math.round(w.u/1000).toLocaleString('ru-RU')} тыс</b><small>${w.far>0?'+':''}${w.far.toFixed(2)}% от цены</small></div></div>`).join('')}
-catch{$('list').textContent='Нет связи с Binance'}busy=false}
-setInterval(()=>{if(tab==2)scan()},3000);
+const all=await Promise.all(['BTC','ETH','SOL','BNB','XRP','DOGE','PAXG'].map(async c=>{const d=await get(`depth?symbol=${c}USDT&limit=500`);return[[t().buy,'#42d392',d.bids],[t().sell,'#ff7185',d.asks]].map(([n,col,l])=>{const[p,q]=l.reduce((a,b)=>a[0]*a[1]>b[0]*b[1]?a:b);return{c,n,col,p:+p,u:p*q}})}));
+$('walls').replaceChildren(...all.flat().sort((a,b)=>b.u-a.u).map(w=>row(w.c+'USDT',`<b>${w.c}</b> <span style="color:${w.col}">${w.n}</span><small>${num(w.p)}</small>`,`<b>${usd(w.u)}</b>`)))}catch{$('walls').textContent=t().err}busy=false}
+function translate(){const w=$('chart').contentWindow,d=w.document;d.querySelector('header a').style.display='none';if(lang=='ru')return;
+const D=[['Крупные заявки: цена и сумма. Исполненные или снятые пропадают.','Large orders: price and size. Filled or cancelled ones disappear.'],['Продажа','Sell'],['Покупка','Buy'],['Сейчас','Now'],['сейчас','now'],['Загрузка','Loading'],['Нет связи','Offline'],['история','history'],['Карта','Heatmap'],[' тыс','K'],[' млн','M'],[' сек',' sec']],tr=s=>D.reduce((a,[r,e])=>a.replaceAll(r,e),s);
+const walk=()=>{const it=d.createTreeWalker(d.body,4);let n;while(n=it.nextNode()){if(n.parentNode.tagName=='SCRIPT')continue;const v=tr(n.nodeValue);if(v!=n.nodeValue)n.nodeValue=v}};
+const P=w.CanvasRenderingContext2D.prototype,old=P.fillText;P.fillText=function(s,...a){return old.call(this,tr(String(s)),...a)};
+walk();new w.MutationObserver(walk).observe(d.body,{childList:true,subtree:true,characterData:true})}
+function apply(){document.documentElement.lang=lang;$('lang').textContent=lang=='ru'?'EN':'RU';$('home').href=lang=='ru'?'/ru/':'/';$('q').placeholder=t().find;buttons($('sort'),t().sort,sort,i=>{sort=i;apply()});if($('tv').src)show(idx);market();go(tab)}
+$('chart').onload=translate;$('q').oninput=market;
+$('lang').onclick=()=>{lang=lang=='ru'?'en':'ru';try{localStorage.lang=lang}catch{}apply();$('chart').contentWindow.location.reload()};
+$('market').textContent=t().load;apply();tickers();setInterval(()=>{if(tab==0)tickers();if(tab==3)scan()},5000);
 </script></body></html>
