@@ -24,8 +24,8 @@ test('untrusted offer text is HTML-escaped before rendering', () => {
 });
 
 test('best-offer badge requires complete costs and identical product identity', () => {
-  assert.match(match[1], /allCostsKnown=offers\.length>0&&offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
-  assert.match(match[1], /comparable&&identityComparable&&allCostsKnown/);
+  assert.ok(match[1].includes("allCostsKnown=offers.length>0&&offers.every(o=>o.delivery!==null&&o.fees!==null)"));
+  assert.ok(match[1].includes("comparable&&identityComparable&&allCostsKnown"));
 });
 
 test('import validates format, size, currency, costs and web URL scheme', () => {
@@ -58,7 +58,7 @@ test('universal offer filters and sorting are available without cross-currency r
   }
   assert.match(match[1], /comparable&&sortMode==="low"/);
   assert.match(match[1], /comparable&&sortMode==="high"/);
-  assert.match(match[1], /sorted\.length>0\?sorted\.reduce/);
+  assert.ok(match[1].includes("sorted.length>0?sorted.reduce"));
 });
 test('recall notice links are restricted to HTTPS', () => {
   assert.match(match[1], /u\.protocol==="https:"/);
