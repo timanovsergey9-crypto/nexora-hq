@@ -64,3 +64,17 @@ test('recall notice links are restricted to HTTPS', () => {
   assert.match(match[1], /u\.protocol==="https:"/);
   assert.match(match[1], /link\.rel="noopener noreferrer"/);
 });
+
+
+test('store search links cover Russian retailers and international discovery without scraping', () => {
+  for (const fragment of [
+    'https://www.ozon.ru/search/?text=',
+    'https://www.wildberries.ru/catalog/0/search.aspx?search=',
+    'https://market.yandex.ru/search?text=',
+    'https://www.dns-shop.ru/search/?q=',
+    'https://www.google.com/search?tbm=shop&q=',
+    'https://www.ebay.com/sch/i.html?_nkw=',
+    'encodeURIComponent(product)',
+    'a.rel="noopener noreferrer"'
+  ]) assert.ok(match[1].includes(fragment), 'missing safe store search behavior: ' + fragment);
+});
