@@ -40,7 +40,7 @@ test('import validates format, size, currency, costs and web URL scheme', () => 
 });
 
 test('offers are not ranked by subtotal while any cost is unknown', () => {
-  assert.match(match[1], /allCostsKnown=offers\.length>0&&offers\.every\(o=>o\.delivery!==null&&o\.fees!==null\)/);
+  assert.ok(match[1].includes("allCostsKnown=offers.length>0&&offers.every(o=>o.delivery!==null&&o.fees!==null)"));
 });
 
 test('barcode recall checker uses ProductGuru public endpoint and preserves unknown status', () => {
@@ -56,8 +56,8 @@ test('universal offer filters and sorting are available without cross-currency r
   for (const id of ['filterStore','filterMin','filterMax','filterRating','filterSort','filterComplete']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing filter control: ' + id);
   }
-  assert.match(match[1], /comparable&&sortMode==="low"/);
-  assert.match(match[1], /comparable&&sortMode==="high"/);
+  assert.ok(match[1].includes('comparable&&allCostsKnown&&sortMode==="low"'));
+  assert.ok(match[1].includes('comparable&&allCostsKnown&&sortMode==="high"'));
   assert.ok(match[1].includes("sorted.length>0?sorted.reduce"));
 });
 test('recall notice links are restricted to HTTPS', () => {
