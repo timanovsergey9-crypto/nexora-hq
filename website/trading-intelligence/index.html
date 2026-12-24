@@ -36,6 +36,9 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 .footer{padding:18px 0;border-top:1px solid #1e2c40}
 @media(max-width:850px){main{margin-left:0;padding:16px 13px 44px}.app-sidebar{position:sticky;top:0;width:100%;height:auto;inset:auto;padding:8px 10px;display:block;border-right:0;border-bottom:1px solid #26364b}.app-brand{display:none}.app-nav{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}.app-nav a{padding:9px 11px;flex:0 0 auto}.sidebar-foot{display:none}.top{margin-bottom:17px;padding-top:6px}}
 @media(max-width:520px){.app-nav a{font-size:12px;padding:8px 9px}.app-nav b{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}.metric{font-size:19px}.panel{padding:13px}#ms-chart{min-height:220px}}
+
+/* Clear chart controls and a readable, expandable order-book heatmap */
+.chart-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:12px}.chart-controls label,.liq-controls label{display:grid;gap:5px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em}.chart-controls select,.liq-controls select{min-width:145px;font-size:14px;font-weight:700;padding:11px 13px}.chart-zoom{display:flex;gap:6px;flex-wrap:wrap}.chart-zoom button{min-height:42px}.chart-controls select:focus,.liq-controls select:focus{outline:2px solid var(--cyan);outline-offset:2px}.liq-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.liq-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.liq-controls button{min-height:42px}.liq-scale{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;margin-top:10px}.liq-gradient{height:8px;max-width:180px;flex:1;border-radius:10px;background:linear-gradient(90deg,#26394a,#42d392,#ff7185)}.liq-chart-wrap{margin-top:10px;border:1px solid #293b53;border-radius:9px;overflow:hidden;background:#080e18}#liq-history-chart{min-height:220px;color:var(--muted);font-size:12px;display:grid;place-items:center}#liq-history-chart svg{display:block;width:100%;height:auto;min-height:220px}.liq-axis,.liq-statusline{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:6px}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen{position:fixed!important;inset:8px!important;z-index:99999!important;margin:0!important;overflow:auto!important;border-radius:12px!important;box-shadow:0 0 0 100vmax #02060de8!important;padding:clamp(14px,2vw,26px)!important}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen .liq-chart-wrap{min-height:calc(100vh - 340px)}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen #liq-history-chart svg{min-height:calc(100vh - 360px)}@media(max-width:600px){.chart-controls label{flex:1;min-width:calc(50% - 8px)}.chart-controls select{width:100%;min-width:0}.chart-zoom{width:100%}.chart-zoom button{flex:1}.liq-controls{width:100%}.liq-controls label{flex:1}.liq-controls select{width:100%;min-width:0}.liq-controls button{width:100%}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen{inset:4px!important;padding:12px!important}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen .liq-chart-wrap{min-height:calc(100vh - 320px)}#NEXORA_ORDERBOOK_HEATMAP_V1.liq-fullscreen #liq-history-chart svg{min-height:calc(100vh - 350px)}}
 </style></head>
 <body><aside class="app-sidebar"><div class="app-brand">NEXORA <span>TERMINAL</span></div><nav class="app-nav" aria-label="Главная навигация"><a class="active" href="#overview"><b>⌂</b>Обзор</a><a href="#chart"><b>⌁</b>График</a><a href="#global-markets"><b>⌁</b>Индексы</a><a href="#markets"><b>▦</b>Тепловая карта</a><a href="#scanner"><b>⌕</b>Сканер</a><a href="#analytics"><b>◈</b>Аналитика</a></nav><div class="sidebar-foot">NEXORA TRADING TERMINAL<br>Данные рынка без торговых ключей</div></aside><main>
 <div class="top" id="overview"><div><div class="brand">NEXORA <span>INTELLIGENCE</span></div><div class="sub">TRADING TERMINAL · MARKET OVERVIEW</div></div><div class="actions"><span class="status">БЕСПЛАТНО ДЛЯ ВСЕХ · БЕЗ ПОДПИСКИ</span><span class="status" id="status">● ПОДКЛЮЧЕНИЕ</span><button id="refresh" class="primary">Обновить данные</button></div></div>
@@ -47,24 +50,16 @@ details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:
 <div class="card"><div class="muted">Рынков проверено</div><div class="metric" id="scanned">—</div><div class="muted">USDT spot pairs</div></div>
 <div class="card"><div class="muted">Растут за 24 часа</div><div class="metric" id="positive">—</div><div class="muted">Among top 100 by quote volume</div></div>
 </div>
-<section class="panel" id="chart"><div class="panelhead"><div><h2>График рынка</h2><span class="muted">Свечи Binance Spot · отображаются прямо на странице</span></div><div class="tools"><select id="ind-symbol" aria-label="Рынок графика"><option value="BTCUSDT">Bitcoin / USDT</option><option value="ETHUSDT">Ethereum / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">Solana / USDT</option><option value="XRPUSDT">XRP / USDT</option></select><select id="ind-interval" aria-label="Период графика"><option value="15m">15 минут</option><option value="1h" selected>1 час</option><option value="4h">4 часа</option><option value="1d">1 день</option></select><button type="button" id="chart-zoom-out" aria-label="Показать больше свечей" title="Больше свечей">−</button><button type="button" id="chart-zoom-in" aria-label="Показать меньше свечей" title="Меньше свечей">＋</button><button type="button" id="chart-zoom-reset" title="Сбросить масштаб">Сброс</button></div></div><div class="muted" id="ind-market-label">BTC / USDT · 1 час · последняя закрытая свеча</div><div id="ms-chart" style="width:100%;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:12px" aria-label="Свечной график">Загрузка свечей…</div><div class="data-meta" id="chart-meta">График строится по последним закрытым свечам.</div><div class="data-meta">Подсказка: наведи курсор или коснись свечи, чтобы увидеть время, открытие, максимум, минимум и закрытие.</div>
-<div id="NEXORA_ORDERBOOK_HEATMAP_V1" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1421">
- <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-  <strong>Тепловая карта ликвидности стакана</strong>
-  <span id="liq-status" class="muted">Ожидание данных Binance Spot…</span>
- </div>
- <div class="heat-legend" style="margin-top:8px">
-  <span><i class="heat-dot" style="background:#42d392"></i>Заявки покупателей (BID)</span>
-  <span><i class="heat-dot" style="background:#ff7185"></i>Заявки продавцов (ASK)</span>
-  <span>Длина и яркость = относительный объём заявки в текущем снимке</span>
- </div>
- <div class="data-meta" id="liq-meta">Зоны появятся после получения стакана.</div>
- <div style="margin-top:12px">
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="font-size:13px">Накопление ликвидности во времени</strong><span class="muted" id="liq-history-meta">Сбор начнётся после подключения данных</span></div>
-  <div id="liq-history-chart" style="margin-top:8px;min-height:180px;border:1px solid var(--line);border-radius:8px;background:#080e18;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px">Ожидание первого снимка…</div>
-  <div class="muted" style="display:flex;justify-content:space-between;margin-top:5px"><span>−1% от средней цены</span><span>Цена / середина</span><span>+1%</span></div>
- </div>
- <p class="muted" style="margin:8px 0 0">Источник: публичный стакан Binance Spot (тот же рынок, что и свечной график). Текущий снимок обновляется каждые 15 секунд; история накапливается только пока эта страница открыта (до 15 минут), без серверного хранения. Это лимитные заявки, а не Coinglass liquidation heatmap: ликвидационные уровни здесь не вычисляются. Заявки могут быть сняты или изменены.</p>
+<section class="panel" id="chart"><div class="panelhead"><div><h2>График рынка</h2><span class="muted">Свечи Binance Spot · отображаются прямо на странице</span></div><div class="chart-controls"><label>ИНСТРУМЕНТ<select id="ind-symbol" aria-label="Выбрать инструмент графика"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option></select></label><label>ТАЙМФРЕЙМ<select id="ind-interval" aria-label="Выбрать таймфрейм"><option value="1m">1 мин</option><option value="5m">5 мин</option><option value="15m" selected>15 мин</option><option value="30m">30 мин</option><option value="1h">1 час</option><option value="4h">4 часа</option><option value="1d">1 день</option><option value="1w">1 неделя</option></select></label><div class="chart-zoom"><button type="button" id="chart-zoom-out" aria-label="Показать больше свечей" title="Больше свечей">−</button><button type="button" id="chart-zoom-in" aria-label="Показать меньше свечей" title="Меньше свечей">＋</button><button type="button" id="chart-zoom-reset" title="Сбросить масштаб">Сброс масштаба</button></div></div></div><div class="muted" id="ind-market-label">BTC / USDT · 1 час · последняя закрытая свеча</div><div id="ms-chart" style="width:100%;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:12px" aria-label="Свечной график">Загрузка свечей…</div><div class="data-meta" id="chart-meta">График строится по последним закрытым свечам.</div><div class="data-meta">Подсказка: наведи курсор или коснись свечи, чтобы увидеть время, открытие, максимум, минимум и закрытие.</div>
+<div id="NEXORA_ORDERBOOK_HEATMAP_V1" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1421">
+ <div class="liq-head"><div><strong>Тепловая карта ликвидности стакана</strong><div class="muted">Где стоят лимитные заявки покупателей и продавцов</div></div><div class="liq-controls"><label>ИНСТРУМЕНТ<select id="liq-symbol" aria-label="Инструмент карты ликвидности"><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option><option value="BNBUSDT">BNB / USDT</option><option value="SOLUSDT">SOL / USDT</option><option value="XRPUSDT">XRP / USDT</option></select></label><button type="button" id="liq-expand" class="primary">Развернуть карту</button></div></div>
+ <div class="heat-legend" style="margin-top:12px"><span><i class="heat-dot" style="background:#42d392"></i>Зелёный — заявки покупателей ниже цены</span><span><i class="heat-dot" style="background:#ff7185"></i>Красный — заявки продавцов выше цены</span><span>Яркость = относительный объём заявок</span></div>
+ <div class="liq-scale"><span>Сильные заявки</span><span class="liq-gradient"></span><span>Слабые заявки</span></div>
+ <div class="data-meta" id="liq-meta">Загрузка стакана Binance…</div>
+ <div class="liq-chart-wrap"><div id="liq-history-chart" role="img" aria-label="Тепловая карта объёмов заявок в стакане во времени">Ожидание первого снимка…</div></div>
+ <div class="liq-axis"><span>15 минут назад</span><span>7,5 минут</span><span>Сейчас</span></div>
+ <div class="liq-statusline"><span id="liq-status" class="muted">Ожидание данных Binance Spot…</span><span class="muted" id="liq-history-meta">История начнёт собираться после загрузки</span></div>
+ <p class="muted" style="margin:10px 0 0">Источник: Binance Spot order book. Снимки каждые 15 секунд, история до 15 минут только пока страница открыта. Это карта лимитных заявок, а не ликвидаций Coinglass. Заявки могут быть сняты или изменены.</p>
 </div><p class="muted">Выбери инструмент и период. График не требует перехода на TradingView. Сейчас здесь доступны криптовалютные пары Binance; индексы NASDAQ отображаются отдельно как внешний источник.</p></section>
 <section class="panel" id="global-markets"><div class="panelhead"><div><h2>Индексы и мировые рынки</h2><span class="muted">NASDAQ-100 · S&P 500 · Dow Jones · DXY · золото · нефть</span></div><span class="status">ВСТРОЕННЫЙ ИСТОЧНИК</span></div><p class="muted">Графики поставляются TradingView и отображаются здесь, без перехода с NEXORA. Доступность, задержка и торговые сессии зависят от источника и биржи. Эти котировки не используются в криптоиндикаторах NEXORA.</p><div class="external-widget"><div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:calc(100% - 28px);width:100%"></div><div style="height:28px;line-height:28px;text-align:center"><a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#91a4bd;font-size:11px">Данные и графики: TradingView</a></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>{"symbols":[["NASDAQ-100","NASDAQ:NDX|1D"],["S&P 500","SP:SPX|1D"],["Dow Jones","DJ:DJI|1D"],["US Dollar Index","TVC:DXY|1D"],["Gold","TVC:GOLD|1D"],["Crude Oil","NYMEX:CL1!|1D"]],"chartOnly":false,"width":"100%","height":"100%","locale":"ru","colorTheme":"dark","showVolume":false,"showMA":false,"hideDateRanges":false,"hideMarketStatus":false,"hideSymbolLogo":true,"scalePosition":"right","scaleMode":"Normal","fontFamily":"-apple-system, BlinkMacSystemFont, Trebuchet MS, Roboto, Ubuntu, sans-serif","fontSize":"10","noTimeScale":false,"valuesTracking":"1","changeMode":"price-and-percent","chartType":"area","lineWidth":2,"lineType":0,"dateRanges":["1d|1","1m|30","3m|60","12m|1D","all|1M"],"isTransparent":true,"backgroundColor":"rgba(11,20,33,1)","utm_source":"nexora-hq","utm_medium":"widget","utm_campaign":"symbol-overview"}</script></div></div><p class="vendor-note">Важно: это встроенный виджет стороннего поставщика, а не собственный биржевой feed NEXORA. Не используйте его как единственный источник для исполнения сделок. Если виджет заблокирован браузером или поставщиком, данные не подменяются расчётными значениями.</p></section>
 
@@ -155,10 +150,9 @@ let liquidityHistory=[];
 function renderLiquidityHistory(){
  const host=document.getElementById("liq-history-chart"),meta=document.getElementById("liq-history-meta");
  if(!host||!meta)return;
- const samples=liquidityHistory.slice(-60);
- meta.textContent=samples.length+" снимков · шаг 15 сек · "+(samples.length?new Date(samples[0].receivedAt).toLocaleTimeString()+" — "+new Date(samples.at(-1).receivedAt).toLocaleTimeString():"нет данных");
+ const samples=liquidityHistory.slice(-60),rows=40,cols=60,rangePct=1;
+ meta.textContent=samples.length+" / 60 снимков · шаг 15 сек · "+(samples.length?new Date(samples[0].receivedAt).toLocaleTimeString()+" — "+new Date(samples.at(-1).receivedAt).toLocaleTimeString():"нет данных");
  if(!samples.length){host.textContent="Ожидание первого снимка…";return;}
- const rows=40,cols=60,rangePct=1;
  const grid=samples.map(sample=>{
   const bins=Array(rows).fill(0);
   for(const level of [...sample.bids,...sample.asks]){
@@ -169,26 +163,29 @@ function renderLiquidityHistory(){
   return bins;
  });
  const max=Math.max(1,...grid.flat()),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
- svg.setAttribute("viewBox","0 0 600 200");svg.setAttribute("preserveAspectRatio","none");svg.style.width="100%";svg.style.height="190px";
- const cellW=600/cols,cellH=200/rows;
- for(let c=0;c<cols;c++){
-  const sampleIndex=Math.max(0,grid.length-cols+c),bins=grid[sampleIndex];
-  for(let r=0;r<rows;r++){
-   const value=bins[r];if(!value)continue;
-   const intensity=Math.sqrt(value/max),color=r>=rows/2?"66,211,154":"255,113,133";
-   const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
-   rect.setAttribute("x",c*cellW);rect.setAttribute("y",r*cellH);rect.setAttribute("width",cellW+.4);rect.setAttribute("height",cellH+.4);
-   rect.setAttribute("fill","rgba("+color+","+Math.min(.95,.12+intensity*.83)+")");svg.append(rect);
+ svg.setAttribute("viewBox","0 0 720 260");svg.setAttribute("preserveAspectRatio","none");svg.style.width="100%";svg.style.height="auto";svg.setAttribute("role","img");svg.setAttribute("aria-label","Order book heatmap: red asks above mid price, green bids below mid price");
+ const left=76,top=18,width=630,height=210,cellW=width/cols,cellH=height/rows;
+ const add=(tag,attrs)=>{const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));svg.append(el);return el;};
+ for(let r=0;r<rows;r++){
+  const pricePct=rangePct-(r+.5)*(2*rangePct/rows);
+  add("text",{x:68,y:top+r*cellH+cellH*.72,fill:"#9aabc1","font-size":9,"text-anchor":"end"}).textContent=(pricePct>0?"+":"")+pricePct.toFixed(2)+"%";
+  add("line",{x1:left,y1:top+r*cellH,x2:left+width,y2:top+r*cellH,stroke:"#23334a","stroke-width":.6,opacity:.65});
+  for(let c=0;c<cols;c++){
+   const sampleIndex=c-(cols-grid.length);if(sampleIndex<0)continue;
+   const value=grid[sampleIndex][r];if(!value)continue;
+   const intensity=Math.sqrt(value/max),isBid=r>=rows/2,color=isBid?"66,211,154":"255,113,133";
+   add("rect",{x:left+c*cellW,y:top+r*cellH,width:cellW+.35,height:cellH+.35,fill:"rgba("+color+","+Math.min(.96,.14+intensity*.82)+")"});
   }
  }
- const midline=document.createElementNS("http://www.w3.org/2000/svg","line");
- midline.setAttribute("x1",0);midline.setAttribute("x2",600);midline.setAttribute("y1",100);midline.setAttribute("y2",100);midline.setAttribute("stroke","#eef3ff");midline.setAttribute("stroke-dasharray","4 4");midline.setAttribute("opacity",".65");svg.append(midline);
+ add("line",{x1:left,y1:top+height/2,x2:left+width,y2:top+height/2,stroke:"#f2f6ff","stroke-width":1.5,"stroke-dasharray":"5 4",opacity:.9});
+ add("text",{x:left+5,y:top+height/2-5,fill:"#f2f6ff","font-size":9,"font-weight":700}).textContent="MID PRICE";
+ add("text",{x:left,y:250,fill:"#91a4bd","font-size":9}).textContent="Снимки стакана →";
+ add("text",{x:left+width,y:250,fill:"#91a4bd","font-size":9,"text-anchor":"end"}).textContent="Шаг 15 секунд";
  host.replaceChildren(svg);
 }
-
 async function loadLiquidityBook(){
  if(liquidityBusy)return;liquidityBusy=true;
- const selected=document.getElementById("ind-symbol").value;
+ const selected=document.getElementById("liq-symbol").value;
  const status=document.getElementById("liq-status"),meta=document.getElementById("liq-meta");
  try{
   const response=await fetch("https://data-api.binance.vision/api/v3/depth?symbol="+encodeURIComponent(selected)+"&limit=1000",{cache:"no-store",signal:AbortSignal.timeout(10000)});
@@ -276,6 +273,7 @@ const indicatorResult=calculateIndicators(closed,{emaPeriod:20,rsiPeriod:14,atrP
 const context=buildStrategyContext({currentPrice:closed.at(-1)[4],indicators:indicatorResult,structure:result});
 const backtest=runEmaCrossoverBacktest(closed,{fastPeriod:20,slowPeriod:50,feeRate:0.001,slippageRate:0.0005,startingCapital:10000});lastBacktest=backtest;
 const fresh=result.lastCandleCloseTime>0&&now>=result.lastCandleCloseTime&&now-result.lastCandleCloseTime<=maxAge[tf];
+document.getElementById("ind-market-label").textContent=s.replace("USDT"," / USDT")+" · "+document.getElementById("ind-interval").selectedOptions[0].textContent+" · Binance Spot";
 document.getElementById("ms-trend").textContent=result.trend;
 document.getElementById("ms-high").textContent=result.swingsHigh.length?Number(result.swingsHigh.at(-1).price).toLocaleString("en-US",{maximumFractionDigits:8}):"—";
 document.getElementById("ms-low").textContent=result.swingsLow.length?Number(result.swingsLow.at(-1).price).toLocaleString("en-US",{maximumFractionDigits:8}):"—";
@@ -293,7 +291,11 @@ document.getElementById("export-candles").addEventListener("click",()=>{if(!late
 document.getElementById("chart-zoom-in").addEventListener("click",()=>{chartVisibleCount=Math.max(25,chartVisibleCount-15);if(latestClosedCandles.length)renderStructureChart(latestClosedCandles);});
 document.getElementById("chart-zoom-out").addEventListener("click",()=>{chartVisibleCount=Math.min(200,chartVisibleCount+15);if(latestClosedCandles.length)renderStructureChart(latestClosedCandles);});
 document.getElementById("chart-zoom-reset").addEventListener("click",()=>{chartVisibleCount=100;if(latestClosedCandles.length)renderStructureChart(latestClosedCandles);});
-symbol.addEventListener("change",()=>{loadStructure();loadLiquidityBook();});interval.addEventListener("change",loadStructure);loadStructure();loadLiquidityBook();setInterval(loadStructure,60000);setInterval(loadLiquidityBook,15000);
+symbol.addEventListener("change",()=>{document.getElementById("liq-symbol").value=symbol.value;liquidityHistory=[];renderLiquidityHistory();loadStructure();loadLiquidityBook();});
+interval.addEventListener("change",()=>{chartVisibleCount=100;loadStructure();});
+document.getElementById("liq-symbol").addEventListener("change",event=>{symbol.value=event.target.value;liquidityHistory=[];renderLiquidityHistory();loadStructure();loadLiquidityBook();});
+document.getElementById("liq-expand").addEventListener("click",()=>{const panel=document.getElementById("NEXORA_ORDERBOOK_HEATMAP_V1"),button=document.getElementById("liq-expand"),expanded=panel.classList.toggle("liq-fullscreen");button.textContent=expanded?"Свернуть карту":"Развернуть карту";document.body.style.overflow=expanded?"hidden":"";});
+loadStructure();loadLiquidityBook();setInterval(loadStructure,60000);setInterval(loadLiquidityBook,15000);
 
 // Workspace navigation: reveal collapsed tools before scrolling to them.
 document.querySelectorAll('.app-nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.app-nav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');if(a.getAttribute('href')==='#scanner'||a.getAttribute('href')==='#analytics'){document.getElementById('analytics').open=true;}}));
