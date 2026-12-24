@@ -44,8 +44,8 @@ test('offers are not ranked by subtotal while any cost is unknown', () => {
 });
 
 test('barcode recall checker uses ProductGuru public endpoint and preserves unknown status', () => {
-  assert.match(match[1], /myproduct\.guru\/api\/v1\/recalls\//);
-  assert.match(match[1], /recall_status==="unknown"/);
+  assert.ok(match[1].includes("https://myproduct.guru/api/v1/recalls/"));
+  assert.ok(match[1].includes('recall_status==="unknown"'));
   assert.match(match[1], /recallClean/);
   assert.match(match[1], /recallFound/);
   assert.match(match[1], /recallError/);
