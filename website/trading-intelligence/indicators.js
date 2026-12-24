@@ -47,10 +47,12 @@ export function rsi(closes, period=14) {
 }
 export function atr(candles, period=14) {
   if (!Number.isInteger(period) || period < 1) throw new Error("ATR period must be an integer >= 1");
-  if (!Array.isArray(candles) || candles.length <= period) return null;
+  if (!Array.isArray(candles) || candles.length < period) return null;
   const tr=[];
-  for(let i=1;i<candles.length;i++){
-    const c=candles[i],prev=candles[i-1].close;
+  for(let i=0;i<candles.length;i++){
+    const c=candles[i];
+    if(i===0){tr.push(c.high-c.low);continue;}
+    const prev=candles[i-1].close;
     tr.push(Math.max(c.high-c.low,Math.abs(c.high-prev),Math.abs(c.low-prev)));
   }
   let value=tr.slice(0,period).reduce((a,b)=>a+b,0)/period;
