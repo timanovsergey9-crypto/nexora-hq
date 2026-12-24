@@ -42,10 +42,19 @@ async function start(){
   try{
     const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
     client=createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:"pkce",autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+    // Register the auth listener before reading the session so recovery links
+    // are not missed when Supabase processes the URL hash during initialization.
+    let recoveryMode = new URLSearchParams(location.search).get("mode")==="update";
+    client.auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showForms();modeSet("update");}
+      else if(session?.user){showAccount(session.user);}
+      else if(event==="SIGNED_OUT"){showForms();modeSet("signin");}
+    });
     const {data,error}=await client.auth.getSession();if(error)throw error;
     $("#authLoading").hidden=true;
-    if(data.session?.user)showAccount(data.session.user);else{showForms();modeSet(new URLSearchParams(location.search).get("mode")==="update"?"update":"signin");}
-    client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showForms();modeSet("update");}else if(session?.user)showAccount(session.user);else if(event==="SIGNED_OUT")showForms();});
+    if(recoveryMode){showForms();modeSet("update");}
+    else if(data.session?.user)showAccount(data.session.user);
+    else{showForms();modeSet("signin");}
   }catch(e){$("#authLoading").hidden=true;notice.hidden=false;notice.textContent=copy.generic;}
 }
 $("#modeSwitch").addEventListener("click",()=>modeSet(mode==="signin"?"signup":"signin"));
