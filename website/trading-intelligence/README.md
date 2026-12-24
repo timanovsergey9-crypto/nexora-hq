@@ -46,3 +46,4 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - Automated Node.js unit tests run in GitHub Actions on changes to this product folder.
 
 - The main equity-market visual now includes a TradingView Advanced Chart for `NASDAQ:NDX` (the NASDAQ-100 index itself, not QQQ) and a separate NASDAQ-100 constituents heatmap. Both are third-party visual widgets; neither is an independent NEXORA calculation source.
+- A browser-local watchlist lets visitors star markets and filter the scanner to saved symbols. It stores only the selected market symbols in local storage; no account or cloud sync is used.
