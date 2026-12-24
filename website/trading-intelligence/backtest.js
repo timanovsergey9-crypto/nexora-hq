@@ -33,7 +33,7 @@ export function runEmaCrossoverBacktest(rows,{
       }else if(crossDown&&units>0&&position){
         const executionPrice=candles[i].open*(1-slippageRate);
         const proceeds=units*executionPrice*(1-feeRate);
-        trades.push({entryTime:position.entryTime,entrySignalTime:position.entrySignalTime,exitTime:candles[i].openTime,exitSignalTime:candles[signalIndex].closeTime,entryPrice:position.entryPrice,exitPrice:executionPrice,returnPct:(proceeds/position.capitalAtEntry-1)*100,exitReason:"EMA_CROSS_DOWN"});
+        trades.push({entryTime:position.entryTime,entrySignalTime:position.entrySignalTime,exitTime:candles[i].openTime,exitSignalTime:candles[signalIndex].closeTime,entryPrice:position.entryPrice,exitPrice:executionPrice,returnPct:(proceeds/position.capitalAtEntry-1)*100,pnlQuote:proceeds-position.capitalAtEntry,exitReason:"EMA_CROSS_DOWN"});
         cash=proceeds;units=0;position=null;
       }
     }
@@ -43,12 +43,12 @@ export function runEmaCrossoverBacktest(rows,{
   }
   if(units>0&&position){
     const last=candles.at(-1),executionPrice=last.close*(1-slippageRate),proceeds=units*executionPrice*(1-feeRate);
-    trades.push({entryTime:position.entryTime,entrySignalTime:position.entrySignalTime,exitTime:last.closeTime,exitSignalTime:null,entryPrice:position.entryPrice,exitPrice:executionPrice,returnPct:(proceeds/position.capitalAtEntry-1)*100,exitReason:"END_OF_TEST"});
+    trades.push({entryTime:position.entryTime,entrySignalTime:position.entrySignalTime,exitTime:last.closeTime,exitSignalTime:null,entryPrice:position.entryPrice,exitPrice:executionPrice,returnPct:(proceeds/position.capitalAtEntry-1)*100,pnlQuote:proceeds-position.capitalAtEntry,exitReason:"END_OF_TEST"});
     cash=proceeds;units=0;position=null;
     maxDrawdown=Math.max(maxDrawdown,(peak-cash)/peak*100);
   }
   const wins=trades.filter(t=>t.returnPct>0),losses=trades.filter(t=>t.returnPct<0);
-  const grossWins=wins.reduce((sum,t)=>sum+t.returnPct,0),grossLosses=Math.abs(losses.reduce((sum,t)=>sum+t.returnPct,0));
+  const grossWins=wins.reduce((sum,t)=>sum+t.pnlQuote,0),grossLosses=Math.abs(losses.reduce((sum,t)=>sum+t.pnlQuote,0));
   const first=candles[0],last=candles.at(-1);
   const buyEntry=first.open*(1+slippageRate),buyUnits=startingCapital*(1-feeRate)/buyEntry;
   const buyHold=buyUnits*last.close*(1-slippageRate)*(1-feeRate);
