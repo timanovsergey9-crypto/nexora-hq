@@ -59,3 +59,5 @@ If the repository's existing Cloudflare Pages project is configured with `websit
 - A transparent context panel compares SCALPING (EMA20 relationship, RSI14 momentum band and ATR as a percentage of price), SMART MONEY (directional agreement among recent structure break, liquidity sweep and FVG observations), and IPDA/ICT (price position relative to the midpoint of the latest confirmed swing range).
 - These are simplified, documented heuristics. The IPDA/ICT range is a proxy, not a full institutional dealing-range implementation. No entry, exit, target or order is generated.
 - Strategy-context rules have deterministic unit tests and share the same closed-candle data snapshot as the structure panel.
+
+- A TradingView global-market board provides external daily views for NASDAQ:NDX, SP:SPX, DJ:DJI, TVC:DXY, OANDA:XAUUSD and TVC:USOIL. These are provider widgets, not NEXORA-verified feeds and not inputs to the Binance-based indicator or structure engines.
