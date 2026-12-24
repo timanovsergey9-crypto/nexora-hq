@@ -1,74 +1,68 @@
 # NEXORA Trading Intelligence
 
-**Status: free, read-only research beta.** This is a working product implementation with automated code tests; it is not a validated trading system or a paid commercial release.
+**Public promise: free for everyone.** No subscriptions, paid tiers, registration wall, API keys, or trading permissions. The product is a read-only market research terminal. Free access is the permanent product direction, not a time-limited trial.
 
-## What is included
+## Current features
 
-### NASDAQ-100 and global markets
-- The dashboard currently provides clearly labelled external TradingView links for NASDAQ-100 and its constituents heatmap.
-- S&P 500, Dow Jones, DXY, gold and oil do not yet have integrated NEXORA quote panels or calculation feeds.
-- Opening an external link takes the user to the provider. NEXORA does not independently verify those quotes or use them in its calculation engines.
+### Global markets
+- Embedded TradingView Symbol Overview for NASDAQ-100 (NDX), S&P 500 (SPX), Dow Jones (DJI), US Dollar Index (DXY), gold and crude oil.
+- The widget is a third-party source. Availability, delays, exchange entitlements and display are controlled by TradingView and the underlying venues. These quotes are not independently ingested by NEXORA and are not execution-grade data.
 
-### Binance Spot research
-- Public Binance Spot data only; no API key or account connection.
-- Scanner of up to 100 highest-quote-volume eligible USDT Spot pairs.
-- BTC/USDT and ETH/USDT summary cards.
-- Sort by quote volume, largest gain or largest decline; search by symbol.
-- Crypto heatmap for up to 60 markets: tile colour represents rolling 24-hour price change; tile size is a relative quote-volume band, not market capitalization or order-book liquidity.
-- Scanner refreshes every 60 seconds and displays a source timestamp and freshness state.
-- Browser-local watchlist; symbols only are stored in local storage.
+### Binance Spot market overview
+- Public Binance Spot endpoints; no exchange account or API key.
+- Scanner of up to 100 eligible USDT Spot pairs, refreshed every 60 seconds.
+- BTC/USDT and ETH/USDT overview cards.
+- Search, sorting, and browser-local watchlist.
+- Crypto heatmap for up to 60 markets. Colour represents rolling 24-hour price change; tile area is a relative quote-volume band, not market capitalization or order-book liquidity.
+- Source timestamps and freshness warnings; unavailable or stale data is not replaced with fabricated values.
 
-### Order-book liquidity view
-- Current Binance Spot order-book depth is requested for the same selected symbol as the candle chart.
-- Bid and ask levels are overlaid on the local candlestick chart, with a relative-size bar for each displayed level.
-- A rolling, browser-memory-only history view accumulates snapshots while the page remains open (up to 15 minutes; refresh starts a new history).
-- This is order-book depth, not a liquidation heatmap, historical exchange-wide liquidity map, footprint chart or prediction of future price movement. Orders can be cancelled or changed.
+### Charts and liquidity
+- Local candlestick chart for BTC, ETH, BNB, SOL and XRP against USDT, with 15m, 1h, 4h and 1d intervals.
+- Binance Spot order-book depth overlay for the selected symbol.
+- Rolling browser-memory history of order-book snapshots (up to 15 minutes while the page remains open).
+- This is order-book depth, not a Coinglass liquidation heatmap, historical exchange-wide liquidity archive, footprint chart or prediction. Orders can be cancelled or changed.
 
-### Technical indicators
-- EMA 20, RSI 14 and ATR 14 from Binance klines.
-- Markets: BTC, ETH, BNB, SOL and XRP against USDT.
-- Timeframes: 15m, 1h, 4h and 1d.
-- Calculations use closed candles only. Freshness limits vary by timeframe and stale snapshots are marked.
-- EMA uses an SMA seed and standard exponential smoothing; RSI and ATR use Wilder smoothing. ATR seeds from the first candle's high-low range.
+### Indicators and market structure
+- EMA 20, RSI 14 and ATR 14 calculated from closed Binance candles.
+- Confirmed swing highs/lows, close-based BOS/CHoCH, liquidity-sweep observations and three-candle FVG observations.
+- Simplified SCALPING, SMART MONEY and IPDA/ICT context descriptions.
+- These are transparent heuristics, not universal definitions, validated strategies or buy/sell signals.
 
-### Market structure and strategy context
-- Confirmed swing highs and lows with a 3-left / 3-right confirmation window.
-- Close-based structure breaks (BOS/CHoCH), wick-through-and-close-back liquidity sweeps, and three-candle FVG observations.
-- Swing events are timestamped when confirmation is available; pivots are not backdated as if they were known earlier.
-- Strategy comparison cards summarize simplified SCALPING, SMART MONEY and IPDA/ICT conditions. IPDA premium/discount is a midpoint proxy using the latest confirmed swing high and low.
-- These are explicit heuristics, not universal definitions, validated strategies or buy/sell signals.
-
-### Historical backtest
+### Backtesting
 - Baseline long-only EMA 20 / EMA 50 crossover research simulation.
-- Signals are confirmed at candle close and executed at the next candle open.
-- Default assumptions: 10,000 quote units starting capital, 0.10% fee and 0.05% slippage per side, no leverage, up to 1,000 most recent closed candles.
-- Reports strategy return, buy-and-hold benchmark, maximum drawdown, trade count, win rate and profit factor.
-- Trade and closed-candle CSV exports are generated locally in the browser.
+- Signals confirmed at candle close and executed at the next candle open.
+- Fees and slippage assumptions are configurable in the research model; no leverage.
+- Reports returns, buy-and-hold benchmark, drawdown, trade count, win rate and profit factor; local CSV export.
+- Historical results do not predict future performance.
+
+## Free-access commitment
+- All features shipped in this product are available to every visitor without payment.
+- No paid plan, premium lock, subscription billing or feature paywall is part of the product.
+- No account is required. Preferences and watchlists stay in the user's browser.
+- Future improvements must preserve free access. Do not add paid tiers or payment collection unless the owner explicitly changes this product decision.
+- Keep infrastructure on free tiers and public data sources where possible. Never enable paid APIs, usage-based services, automatic top-ups or billable infrastructure without explicit owner approval.
+- A third-party data provider may impose its own access limits or delays; NEXORA must disclose those limits rather than promise data it cannot legally or technically provide.
 
 ## Privacy and safety
 - No exchange login, API key, wallet connection, trading permission or private portfolio data.
 - No orders are placed and no funds are accessed.
 - Watchlist and indicator preferences stay in browser local storage.
 - CSV exports are generated locally; no upload or NEXORA database storage.
-- TradingView widgets load third-party scripts and are subject to TradingView's own privacy policy and data entitlements.
-- Market data and backtests are informational only. They are not investment advice or a guarantee of results.
+- TradingView widgets load third-party scripts and are subject to TradingView's privacy policy and data entitlements.
+- Market data and backtests are informational only, not investment advice or a guarantee of results.
 
-## Automated validation
-GitHub Actions runs deterministic tests for indicator formulas, market-structure events, strategy-context classifications and backtest execution/cost handling, plus syntax checks for the dashboard's inline JavaScript. The current suite contains 41 unit tests.
-
-## Known limitations — not yet a paid release
-- NDX is currently available only through an external TradingView link; SPX, DJI, DXY, gold and oil are not yet integrated. NEXORA does not yet have independent, entitlement-verified calculation feeds for these instruments.
-- The calculation engines currently operate on Binance Spot crypto candles only.
-- No Coinglass-style liquidation heatmap, order-flow/footprint engine, historical exchange-wide liquidity archive, derivatives liquidation feed or whale attribution.
-- The strategy cards are simplified context heuristics; the EMA crossover is a baseline backtest, not a proven profitable strategy. The backtest does not model spread, market impact, partial fills, funding, taxes or exchange-specific fee tiers.
-- No user accounts, cloud sync, paid personalization, subscription billing, push alerts or trade execution.
-- A successful GitHub test run does not prove that the Cloudflare deployment or third-party widgets have loaded in a real browser. Live deployment and mobile browser QA remain to be confirmed.
+## Quality gates and known limitations
+- Automated unit tests cover indicator formulas, market-structure events, strategy-context classifications and backtest execution/cost handling; the current documented suite contains 41 tests. A successful test run must be confirmed from an actual GitHub Actions run before claiming CI passed.
+- NDX, SPX, DJI, DXY, gold and oil use the embedded third-party TradingView widget, not a NEXORA-owned verified feed.
+- Crypto calculation engines use Binance Spot candles only.
+- No Coinglass-style liquidation heatmap, derivatives liquidation feed, whale attribution, trade execution, cloud accounts, cloud sync or push alerts.
+- Strategy cards are simplified context heuristics; the EMA crossover is a baseline research backtest, not a proven profitable strategy. The backtest does not model every real-world execution cost or market impact.
+- GitHub code changes do not prove that Cloudflare has published the latest commit. Deployment and real-device mobile QA must be confirmed separately.
 
 ## Local preview
-From this directory, run a static server (for example `python -m http.server 8000`) and open `http://localhost:8000/`. Do not open the page directly with `file://`; ES module imports require HTTP.
+From this directory, run `python -m http.server 8000` and open `http://localhost:8000/`. Do not open the page directly with `file://`; ES module imports require HTTP.
 
 ## Deployment
-The repository's `wrangler.toml` serves static assets from `website`, so the expected route after a successful Cloudflare deployment is `/trading-intelligence/`. This repository change alone does not confirm that Cloudflare has published the latest commit.
+The repository's `wrangler.toml` serves static assets from `website`, so the expected route after deployment is `/trading-intelligence/`. A repository commit alone does not confirm Cloudflare publication.
 
-## Architecture
-See [PRODUCT-ARCHITECTURE.md](./PRODUCT-ARCHITECTURE.md) for the longer-term account, market-data and commercial roadmap.
+See [PRODUCT-ARCHITECTURE.md](./PRODUCT-ARCHITECTURE.md) for product boundaries and the free-first quality roadmap.
