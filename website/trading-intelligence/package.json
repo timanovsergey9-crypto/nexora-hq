@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test indicators.test.js && node validate-dashboard.mjs"
+    "test": "node --test indicators.test.js market-structure.test.js && node validate-dashboard.mjs"
   }
 }
