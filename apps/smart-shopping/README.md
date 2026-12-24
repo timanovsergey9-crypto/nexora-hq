@@ -9,7 +9,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Capture brand, exact model number, variant/configuration, seller rating, delivery estimate, returns/warranty, additional SKU and a user-entered price-check date.
 - Clearly label offers as user-entered and not independently verified.
 - Warn when delivery or other fees are unknown; display the known subtotal without presenting it as a confirmed final price.
-- Sort offers by known total when currencies match; only show a lowest-total badge when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
+- Sort offers only when currencies match and every offer has complete cost data; show a lowest-total badge only when all costs are known and every offer has the same explicitly entered brand, exact model number and variant.
 - Warn when currencies differ instead of comparing unlike totals.
 - Browser-local persistence; no account or backend.
 - Export/import comparisons as JSON, with file-size, format, currency, cost and URL validation.
@@ -32,7 +32,11 @@ Open `index.html` in a modern browser. No build step, dependencies, API keys or 
 3. Research and implement permitted free product-data sources/adapters; never scrape sites against their terms.
 4. Add country, shipping destination and tax/duty assumptions.
 5. Add price history only after a reliable source and update schedule exist.
-6. Automated browser tests for totals, currencies, escaping, import/export and mobile layout.
+6. Browser-level interaction tests for mobile layout, form workflows and import/export round trips.
+
+## Automated checks
+
+GitHub Actions runs dependency-free Node.js regression checks for JavaScript syntax, safe text rendering, import validation and conservative offer ranking when Smart Shopping files change. These checks do not replace real-browser usability testing.
 
 ## Current limitations
 This is a comparison calculator, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
