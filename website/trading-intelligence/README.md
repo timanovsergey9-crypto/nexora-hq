@@ -5,10 +5,9 @@
 ## What is included
 
 ### NASDAQ-100 and global markets
-- TradingView Advanced Chart for `NASDAQ:NDX` (the index itself, not QQQ).
-- TradingView NASDAQ-100 constituents heatmap.
-- Global market board with NASDAQ:NDX, SP:SPX, DJ:DJI, TVC:DXY, OANDA:XAUUSD and TVC:USOIL.
-- These are third-party visual widgets. Provider feeds, exchange coverage and quote delays vary. NEXORA does not independently verify their quotes or use them in its calculation engines.
+- The dashboard currently provides clearly labelled external TradingView links for NASDAQ-100 and its constituents heatmap.
+- S&P 500, Dow Jones, DXY, gold and oil do not yet have integrated NEXORA quote panels or calculation feeds.
+- Opening an external link takes the user to the provider. NEXORA does not independently verify those quotes or use them in its calculation engines.
 
 ### Binance Spot research
 - Public Binance Spot data only; no API key or account connection.
@@ -18,6 +17,12 @@
 - Crypto heatmap for up to 60 markets: tile colour represents rolling 24-hour price change; tile size is a relative quote-volume band, not market capitalization or order-book liquidity.
 - Scanner refreshes every 60 seconds and displays a source timestamp and freshness state.
 - Browser-local watchlist; symbols only are stored in local storage.
+
+### Order-book liquidity view
+- Current Binance Spot order-book depth is requested for the same selected symbol as the candle chart.
+- Bid and ask levels are overlaid on the local candlestick chart, with a relative-size bar for each displayed level.
+- A rolling, browser-memory-only history view accumulates snapshots while the page remains open (up to 15 minutes; refresh starts a new history).
+- This is order-book depth, not a liquidation heatmap, historical exchange-wide liquidity map, footprint chart or prediction of future price movement. Orders can be cancelled or changed.
 
 ### Technical indicators
 - EMA 20, RSI 14 and ATR 14 from Binance klines.
@@ -52,9 +57,9 @@
 GitHub Actions runs deterministic tests for indicator formulas, market-structure events, strategy-context classifications and backtest execution/cost handling, plus syntax checks for the dashboard's inline JavaScript. The current suite contains 41 unit tests.
 
 ## Known limitations — not yet a paid release
-- NDX, SPX, DJI, DXY, gold and oil are currently external TradingView visualizations. NEXORA does not yet have an independent, entitlement-verified calculation feed for these instruments.
+- NDX is currently available only through an external TradingView link; SPX, DJI, DXY, gold and oil are not yet integrated. NEXORA does not yet have independent, entitlement-verified calculation feeds for these instruments.
 - The calculation engines currently operate on Binance Spot crypto candles only.
-- No order-book depth heatmap, order-flow/footprint engine, liquidation feed, exchange-wide derivatives data or whale attribution.
+- No Coinglass-style liquidation heatmap, order-flow/footprint engine, historical exchange-wide liquidity archive, derivatives liquidation feed or whale attribution.
 - The strategy cards are simplified context heuristics; the EMA crossover is a baseline backtest, not a proven profitable strategy. The backtest does not model spread, market impact, partial fills, funding, taxes or exchange-specific fee tiers.
 - No user accounts, cloud sync, paid personalization, subscription billing, push alerts or trade execution.
 - A successful GitHub test run does not prove that the Cloudflare deployment or third-party widgets have loaded in a real browser. Live deployment and mobile browser QA remain to be confirmed.
