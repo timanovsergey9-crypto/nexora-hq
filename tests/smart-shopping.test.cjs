@@ -123,3 +123,9 @@ test('offer form dialog exposes modal semantics, initial focus and Escape dismis
   assert.ok(match[1].includes('e.key==="Escape"&&$("#modal").classList.contains("open")'));
   assert.ok(match[1].includes('$("#add").focus()'));
 });
+
+
+test('manual comparisons support everyday products without a model number', () => {
+  assert.ok(html.includes('name="modelNo" maxlength="100" autocomplete="off"'));
+  assert.ok(html.includes('Exact model number (if applicable)'));
+});
