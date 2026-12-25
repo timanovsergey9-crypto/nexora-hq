@@ -114,3 +114,12 @@ test('JSON import validates seller ratings, URL credentials and field lengths', 
     'String(o.modelNo||"").length>100'
   ]) assert.ok(match[1].includes(fragment), 'missing import validation: '+fragment);
 });
+
+
+test('offer form dialog exposes modal semantics, initial focus and Escape dismissal', () => {
+  assert.ok(html.includes('role="dialog" aria-modal="true" aria-labelledby="formTitle"'));
+  assert.ok(html.includes('id="formTitle"'));
+  assert.ok(match[1].includes('$("#offerForm [name=store]").focus()'));
+  assert.ok(match[1].includes('e.key==="Escape"&&$("#modal").classList.contains("open")'));
+  assert.ok(match[1].includes('$("#add").focus()'));
+});
