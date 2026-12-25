@@ -169,3 +169,11 @@ test('price freshness warnings distinguish missing, invalid or future, and stale
   assert.ok(match[1].includes('t("missingPriceDate")'));
   assert.ok(match[1].includes('t("stalePrice")'));
 });
+
+
+test("JSON import rejects impossible calendar dates and oversized product labels", () => {
+  assert.ok(match[1].includes("function validDateOnly(value)"));
+  assert.ok(match[1].includes("date.toISOString().slice(0,10)===value"));
+  assert.ok(match[1].includes("!validDateOnly(o.checkedAt)"));
+  assert.ok(match[1].includes("data.product.length>2000"));
+});
