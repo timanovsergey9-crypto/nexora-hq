@@ -78,8 +78,8 @@ button.save:not([style*="background"]), button.primary:not([style*="background"]
 <body>
 
 <div class="banner" id="backup-banner">
-  Прошло больше 7 дней с последнего бэкапа
-  <button onclick="exportData()">Сохранить бэкап</button>
+  Сохрани копию, чтобы не потерять тренировки
+  <button onclick="shareBackup()">Сохранить копию</button>
 </div>
 
 <header>
@@ -96,6 +96,8 @@ button.save:not([style*="background"]), button.primary:not([style*="background"]
     <div class="stat-card"><div class="label">Прогресс за месяц</div><div class="value" id="stat-progress">—</div><div class="label">объём</div></div>
     <div class="stat-card"><div class="label">Рекорд</div><div class="value" id="stat-pr">—</div><div class="label" id="stat-pr-ex">—</div></div>
   </div>
+  <p class="auth-hint" style="padding:0 16px;">Данные хранятся на этом телефоне. Копию отправляй себе в мессенджер или на почту.</p>
+  <button class="primary" style="display:block;width:calc(100% - 32px);margin:0 16px 12px;" onclick="shareBackup()">📤 Сохранить копию</button>
   <div class="section-title">Последние тренировки <a href="#" onclick="showScreen('history'); return false;">Все →</a></div>
   <div id="recent-list"></div>
 </div>
@@ -149,7 +151,7 @@ button.save:not([style*="background"]), button.primary:not([style*="background"]
   <div class="export-import">
     <button onclick="exportData()">Экспорт данных</button>
     <button onclick="document.getElementById('import-file').click()">Импорт</button>
-    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+    <input type="file" id="import-file" accept=".json,.txt" style="display:none" onchange="importData(event)">
   </div>
 </div>
 
@@ -345,10 +347,25 @@ async function saveAll() {
 }
 
 async function checkBackupReminder() {
-  const last = await getMeta('lastExport') || localStorage.getItem('lastExport');
-  if (!last || Date.now() - Number(last) > 7 * 86400000) {
-    document.getElementById('backup-banner').style.display = 'block';
+  const last = Number(localStorage.getItem('lastExport')) || 0;
+  const fresh = workouts.filter(w => (w.updatedAt || w.id) > last).length;
+  const old = fresh > 0 && Date.now() - last > 7 * 86400000;
+  document.getElementById('backup-banner').style.display = fresh >= 3 || old ? 'block' : 'none';
+}
+
+async function shareBackup() {
+  if (!workouts.length) return toast('Пока нечего сохранять');
+  const file = new File([JSON.stringify(workouts)], `forge-backup-${getLocalDate()}.txt`, { type: 'text/plain' });
+  if (!navigator.canShare || !navigator.canShare({ files: [file] })) return exportData();
+  try {
+    await navigator.share({ files: [file], title: 'Копия тренировок' });
+  } catch (e) {
+    if (e.name !== 'AbortError') exportData();
+    return;
   }
+  localStorage.setItem('lastExport', Date.now());
+  await setMeta('lastExport', Date.now());
+  checkBackupReminder();
 }
 
 // === Supabase ===
@@ -701,6 +718,7 @@ async function saveWorkout() {
   } else workouts.push(item);
   await saveAll();
   toast('Сохранено!');
+  checkBackupReminder();
   showScreen('home');
   resetForm();
   startRestTimer();
@@ -970,6 +988,7 @@ document.getElementById('auth-eye').addEventListener('click', () => {
 document.getElementById('btn-signout').addEventListener('click', doSignOut);
 document.getElementById('btn-sync').addEventListener('click', syncNow);
 setAuthMode('signin');
+document.getElementById('auth-toggle').style.display = 'none';
 
 window.addEventListener('online', () => sync());
 
