@@ -29,6 +29,7 @@ function safeProviderResult(data) {
 }
 export default { async fetch(request, env) {
   const origin = request.headers.get("Origin"); const configuredOrigin = env.ALLOWED_ORIGIN;
+  if (new URL(request.url).pathname !== "/search") return json({error:"not_found"},404);
   if (!configuredOrigin || !env.PRICEAPI_KEY || !env.TURNSTILE_SECRET || !env.TURNSTILE_SITE_KEY || !env.SEARCH_LIMITER) return json({error:"service_not_configured"},503);
   if (!origin || origin !== configuredOrigin) return json({error:"origin_not_allowed"},403);
   const cors = {"access-control-allow-origin":configuredOrigin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"content-type","vary":"Origin"};
