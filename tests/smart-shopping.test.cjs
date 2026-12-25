@@ -104,3 +104,13 @@ test('CSV export is available and protects spreadsheet formula injection', () =>
   assert.ok(match[1].includes('o.delivery===null?"":o.delivery'));
   assert.ok(match[1].includes('o.fees===null?"":o.fees'));
 });
+
+test('JSON import validates seller ratings, URL credentials and field lengths', () => {
+  for (const fragment of [
+    'rating<0||rating>5',
+    'parsed.username||parsed.password',
+    'url.length>2048',
+    'o.store.length>80',
+    'String(o.modelNo||"").length>100'
+  ]) assert.ok(match[1].includes(fragment), 'missing import validation: '+fragment);
+});
