@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
   }
 
-
   // Premium entrance motion, enabled only when the user has not requested reduced motion.
   const motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (motionOK && 'IntersectionObserver' in window) {
@@ -39,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
     revealTargets.forEach(element => revealObserver.observe(element));
-    // The English catalog is fetched asynchronously, so observe cards when they arrive.
+    // The catalog is rendered asynchronously; observe cards when they arrive.
     const catalog = document.getElementById('product-grid');
     if (catalog) {
       const catalogObserver = new MutationObserver(() => {
@@ -63,50 +62,144 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
+  // Render a reliable built-in catalog immediately; the API may replace it later.
+  const FALLBACK_PRODUCTS = [
+    {
+      name: 'NEXORA QuoteMaker',
+      category: 'NEXORA Apps',
+      description: 'Browser-based quote and proposal builder in early stage.',
+      status: 'early beta',
+      url: '/quotemaker/'
+    },
+    {
+      name: 'Invoice Control',
+      category: 'NEXORA Apps',
+      description: 'Browser-based invoice tracking workspace in early stage.',
+      status: 'early beta',
+      url: '/invoice-control/'
+    },
+    {
+      name: 'NEXORA Wedding',
+      category: 'NEXORA Apps',
+      description: 'Browser-based wedding planning tool in early stage.',
+      status: 'early beta',
+      url: '/wedding/'
+    },
+    {
+      name: 'NEXORA Trading Intelligence',
+      category: 'Market Technology',
+      description: 'Read-only market research beta with public Binance Spot scans and backtest.',
+      status: 'read-only demo',
+      url: '/trading-intelligence/'
+    }
+  ];
+
+  const renderCatalog = (products, notice = '') => {
+    const grid = document.getElementById('product-grid');
+    if (!grid) return;
+    const cards = products.map(product => {
+      const url = safeProductUrl(product.url);
+      const title = escapeHtml(product.name || 'Digital product');
+      const category = escapeHtml(product.category || 'NEXORA');
+      const description = escapeHtml(product.description || '');
+      const status = escapeHtml(product.status || 'In development');
+      return `<article class="product-card">
+        <div class="product-icon" aria-hidden="true">✳</div>
+        <span class="product-category">${category}</span>
+        <h3>${title}</h3>
+        <p>${description}</p>
+        <div class="product-meta"><span class="product-status">${status}</span>
+        ${url ? `<a class="product-link" href="${escapeHtml(url)}">Explore tool ↗</a>` : ''}</div>
+      </article>`;
+    }).join('');
+    const noticeHtml = notice
+      ? `<p class="catalog-fallback-note" role="status">${escapeHtml(notice)}</p>`
+      : '';
+    grid.innerHTML = cards + noticeHtml;
+  };
+
+  const normalizeCatalog = payload => {
+    if (!Array.isArray(payload) || payload.length === 0) return null;
+    const valid = payload.filter(item =>
+      item && typeof item === 'object' && (item.name || item.title)
+    );
+    if (!valid.length) return null;
+    return valid.map(item => ({
+      name: item.name || item.title || 'Digital product',
+      category: item.category || 'NEXORA',
+      description: item.description || '',
+      status: item.status || 'In development',
+      url: item.url || ''
+    }));
+  };
+
   const grid = document.getElementById('product-grid');
-  if (!grid) return;
-  fetch('/products.json', { headers: { Accept: 'application/json' } })
-    .then(response => {
-      if (!response.ok) throw new Error('Catalog unavailable');
-      return response.json();
-    })
-    .then(products => {
-      if (!Array.isArray(products) || products.length === 0) {
-        grid.innerHTML = '<div class="loading-card">New products are in the works. Please check back soon.</div>';
-        return;
-      }
-      grid.innerHTML = products.map(product => {
-        const url = safeProductUrl(product.url);
-        const title = escapeHtml(product.name || 'Digital product');
-        const category = escapeHtml(product.category || 'NEXORA');
-        const description = escapeHtml(product.description || '');
-        const status = escapeHtml(product.status || 'In development');
-        return `<article class="product-card">
-          <div class="product-icon" aria-hidden="true">✳</div>
-          <span class="product-category">${category}</span>
-          <h3>${title}</h3>
-          <p>${description}</p>
-          <div class="product-meta"><span class="product-status">${status}</span>
-          ${url ? `<a class="product-link" href="${url}">Explore tool ↗</a>` : ''}</div>
-        </article>`;
-      }).join('');
-    })
-    .catch(() => {
-      grid.innerHTML = '<div class="loading-card">The catalog is temporarily unavailable. Please try again later.</div>';
-    });
+  if (grid) {
+    renderCatalog(FALLBACK_PRODUCTS);
+
+    if (typeof AbortController !== 'undefined' && typeof fetch === 'function') {
+      const controller = new AbortController();
+      let settled = false;
+      const timeoutId = window.setTimeout(() => {
+        if (!settled) controller.abort();
+      }, 5000);
+
+      fetch('/products.json', {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+        cache: 'no-store'
+      })
+        .then(async response => {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const rawText = await response.text();
+          let payload;
+          try {
+            payload = JSON.parse(rawText);
+          } catch {
+            throw new Error('Invalid catalog JSON');
+          }
+          const normalized = normalizeCatalog(payload);
+          if (!normalized) throw new Error('Empty or invalid catalog');
+          return normalized;
+        })
+        .then(products => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          renderCatalog(products);
+        })
+        .catch(error => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          const notice = error && error.name === 'AbortError'
+            ? 'Catalog request timed out after 5s; using built-in fallback catalog.'
+            : 'Catalog feed unavailable; using built-in fallback catalog.';
+          renderCatalog(FALLBACK_PRODUCTS, notice);
+        });
+    } else {
+      renderCatalog(FALLBACK_PRODUCTS, 'Showing built-in fallback catalog.');
+    }
+  }
+
+  // Contact form submission is intentionally not registered here.
+  // website/index.html already owns the single /api/contact submit handler.
 });
 
 function safeProductUrl(value) {
-  if (typeof value !== 'string' || !value.trim()) return '';
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return '';
+  if (/[\\\u0000-\u001f\u007f]/.test(trimmed)) return '';
   try {
-    const url = new URL(value, window.location.origin);
-    if (url.origin !== window.location.origin && url.protocol !== 'https:') return '';
-    if (!['http:', 'https:'].includes(url.protocol)) return '';
-    return url.href;
+    const url = new URL(trimmed, window.location.origin);
+    if (url.origin !== window.location.origin || !['http:', 'https:'].includes(url.protocol)) return '';
+    return url.pathname + url.search + url.hash;
   } catch {
     return '';
   }
 }
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
