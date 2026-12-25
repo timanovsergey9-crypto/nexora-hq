@@ -50,18 +50,11 @@ Barcode recall checks use the ProductGuru consumer recall dataset API (`https://
 
 GitHub Actions runs dependency-free Node.js regression checks for JavaScript syntax, safe text rendering, import validation and conservative offer ranking when Smart Shopping files change. These checks do not replace real-browser usability testing.
 
-## Candidate for live retailer prices (not connected yet)
+## Live retailer search integration
 
-PriceAPI documents a buyer-side search endpoint for Ozon, Wildberries, Yandex Market, DNS and other Russian/international stores. Its published free allowance is 1,000 successful responses in the first month after email verification and 100 per month afterward; a paid plan is optional once the free quota is exhausted. Search results consume quota by result count (one response per 10 products), so a broad multi-store search can use the allowance quickly. The provider requires a bearer API key and explicitly says not to put that key in browser code.
+A separate Cloudflare Worker is deployed at https://timanov-smart-shopping-api.eda123.workers.dev/. The browser UI sends one user-triggered, single-store request to its /search endpoint and uses a public Turnstile site key. The Worker source and deployment configuration are in apps/smart-shopping-api/.
 
-Integration decision:
-- Treat PriceAPI as a candidate, not an active data source. No account or API key has been created or connected.
-- Do not place a provider key in `index.html`, browser storage, public GitHub files or query-string URLs.
-- A secure server-side proxy is required before connecting it; the proxy must keep the key as a server secret, validate allowed store domains and queries, limit request volume, and return provider cost and checked_at metadata.
-- Search should be user-triggered and single-store by default; show the quota cost before expanding to more stores. Never silently consume credits.
-- Keep the existing manual-entry and outbound-search workflow available if the provider is unavailable or the free quota is exhausted.
-
-Provider documentation: https://priceapi.ru/docs (authorization, search endpoint, result schema, quota accounting and error codes); https://priceapi.ru/ (published free allowance and plans). Free usage is limited, not an unlimited free API.
+The PriceAPI bearer key and Turnstile secret are intended to be stored only as Cloudflare Worker secrets. Their production presence and a successful end-to-end search have not been independently verified. Do not treat live search as operational until a real request returns valid retailer results. Never put secrets in this repository or browser code.
 
 ## Retail data-source constraints
 - Ozon Seller API is designed for a seller's own account and requires seller credentials; Ozon describes independent market-wide Statistics API access as a commercial request process.
@@ -71,7 +64,9 @@ Provider documentation: https://priceapi.ru/docs (authorization, search endpoint
 
 ## Live retailer search adapter status
 
-A separate server-side Cloudflare Worker scaffold now exists at `apps/smart-shopping-api/`. It keeps the PriceAPI key off the browser, requires server-validated Turnstile, restricts searches to documented retailer domains, and applies an IP rate limit. It is **not deployed or connected**: no PriceAPI account/key, Turnstile widget, production hostname or Worker secrets have been configured. The existing manual comparison and retailer links remain the active workflow. See the adapter README before enabling it.
+The frontend and isolated Cloudflare Worker integration are present. The Worker has an allowlisted retailer set, server-side Turnstile verification, an IP rate limit, sanitized results and fail-closed configuration checks. The Worker URL is https://timanov-smart-shopping-api.eda123.workers.dev/.
+
+GitHub Actions validation and the standalone GitHub Pages deployment both passed for the current app commit. This does not prove that PriceAPI credentials, Turnstile secrets or the live provider request work in production. A successful end-to-end retailer search is still required.
 
 ## Current limitations
 This is a comparison calculator with user-controlled filters, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
