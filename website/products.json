@@ -30,7 +30,7 @@
   {
     "name": "NEXORA Forge",
     "category": "Fitness tools",
-    "description": "A strength training log: sets, weights and reps, progress charts, personal records and a rest timer. Optional account for sync between devices. Interface in Russian.",
+    "description": "A strength training log: sets, weights and reps, progress charts, personal records and a rest timer. Data stays on your phone, with backup and restore. Interface in Russian.",
     "status": "Free beta",
     "url": "tracker/about.html"
   }
