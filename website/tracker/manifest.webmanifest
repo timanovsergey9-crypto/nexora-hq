@@ -1,0 +1,10 @@
+{
+  "name": "Силовой Трекер",
+  "short_name": "Трекер",
+  "start_url": "/tracker/",
+  "scope": "/tracker/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [{ "src": "/tracker/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
