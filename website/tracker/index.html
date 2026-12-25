@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NEXORA Forge — дневник тренировок</title>
+<link rel="manifest" href="/tracker/manifest.webmanifest">
+<link rel="icon" href="/tracker/icon.svg">
+<meta name="theme-color" content="#111111">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #090d18; color: #eee; min-height: 100vh; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+header { background: #0c1220; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1c2740; position: sticky; top: 0; z-index: 100; }
+header h1 { font-size: 22px; font-weight: 700; }
+header h1 span { color: #27c8ff; }
+.subtitle { font-size: 13px; color: #888; margin-top: 2px; }
+.user-info { font-size: 14px; color: #27c8ff; cursor: pointer; background: none; border: none; padding: 8px 12px; min-height: 44px; font-weight: 600; }
+.banner { background: #27c8ff; color: #090d18; padding: 12px 16px; text-align: center; font-weight: 600; display: none; }
+.banner button { background: #090d18; color: white; border: none; padding: 8px 16px; border-radius: 8px; margin-left: 12px; font-weight: 600; min-height: 44px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 16px; }
+.stat-card { background: #101727; border-radius: 16px; padding: 16px 12px; text-align: center; }
+.stat-card .value { font-size: 20px; font-weight: 700; color: #27c8ff; margin: 4px 0; }
+.stat-card .label { font-size: 12px; color: #aaa; }
+.section-title { padding: 8px 20px; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.section-title a { color: #27c8ff; font-size: 14px; text-decoration: none; }
+.workout-card { background: #101727; margin: 10px 16px; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+.workout-card .icon { width: 48px; height: 48px; background: #27c8ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.workout-card .info { flex: 1; min-width: 0; }
+.workout-card .name { font-weight: 600; font-size: 16px; }
+.workout-card .details { color: #27c8ff; font-size: 15px; margin: 2px 0; }
+.workout-card .meta { font-size: 12px; color: #888; }
+.actions { display: flex; gap: 6px; flex-shrink: 0; }
+.actions button { background: #1c2740; color: #27c8ff; border: none; padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; min-height: 44px; min-width: 44px; }
+.fab { position: fixed; bottom: calc(90px + env(safe-area-inset-bottom)); right: 20px; background: #27c8ff; color: white; border: none; border-radius: 50%; width: 64px; height: 64px; font-size: 32px; box-shadow: 0 4px 20px rgba(39,200,255,0.4); cursor: pointer; z-index: 200; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0c1220; border-top: 1px solid #1c2740; display: flex; justify-content: space-around; padding: 10px 0 calc(16px + env(safe-area-inset-bottom)); z-index: 100; }
+nav button { background: none; border: none; color: #888; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; min-height: 44px; min-width: 44px; }
+nav button.active { color: #27c8ff; }
+nav button span { font-size: 22px; }
+.screen { display: none; padding: 20px; padding-bottom: 100px; }
+.screen.active { display: block; }
+input, select, textarea { width: 100%; background: #101727; border: 1px solid #1c2740; border-radius: 12px; padding: 14px; color: white; font-size: 16px; margin-bottom: 12px; min-height: 44px; }
+label { display: block; font-size: 14px; color: #aaa; margin-bottom: 6px; }
+.row { display: flex; gap: 10px; align-items: flex-end; }
+.row > div { flex: 1; }
+.btn-group { display: flex; gap: 6px; margin-bottom: 12px; }
+.btn-group button { flex: 1; background: #1c2740; color: white; border: none; border-radius: 10px; padding: 12px; font-size: 16px; cursor: pointer; min-height: 44px; }
+button.save, button.primary { background: #27c8ff; color: white; border: none; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 600; width: 100%; margin-top: 10px; cursor: pointer; min-height: 48px; }
+.set-row { background: #101727; border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.set-row input { margin-bottom: 0; flex: 1; min-width: 80px; }
+.set-row button.remove-set { background: #1c2740; color: #27c8ff; border: none; border-radius: 8px; width: 44px; height: 44px; font-size: 20px; cursor: pointer; }
+.chart-container { background: #101727; border-radius: 16px; padding: 16px; margin: 16px 0; }
+.chart-modes { display: flex; gap: 8px; margin-bottom: 12px; }
+.chart-modes button { flex: 1; background: #1c2740; color: white; border: none; border-radius: 10px; padding: 10px; cursor: pointer; min-height: 44px; }
+.chart-modes button.active { background: #27c8ff; }
+.pr-card { background: #101727; border-radius: 16px; padding: 16px; margin: 10px 0; display: flex; align-items: center; gap: 14px; }
+.pr-card .big { font-size: 24px; font-weight: 700; color: #27c8ff; }
+.day-group { margin: 16px 0 8px; font-weight: 600; color: #27c8ff; padding: 0 16px; }
+.toast { position: fixed; bottom: calc(100px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #1c2740; color: white; padding: 12px 20px; border-radius: 20px; z-index: 300; display: none; max-width: 90%; text-align: center; }
+.toast button { background: #27c8ff; color: white; border: none; padding: 6px 12px; border-radius: 8px; margin-left: 10px; cursor: pointer; }
+.timer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 400; flex-direction: column; color: white; }
+.timer-overlay .time { font-size: 72px; font-weight: 700; color: #27c8ff; }
+.timer-overlay button { margin-top: 20px; min-width: 120px; }
+.filter-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.filter-row select, .filter-row input { margin-bottom: 0; }
+.export-import { padding: 20px; text-align: center; }
+.export-import button { background: #1c2740; color: white; border: none; padding: 12px 24px; border-radius: 12px; margin: 6px; cursor: pointer; min-height: 44px; }
+.auth-hint { font-size: 14px; color: #888; margin-bottom: 16px; line-height: 1.4; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 56px; }
+.pass-wrap button { position: absolute; right: 4px; top: 0; height: 52px; width: 48px; background: none; border: none; font-size: 20px; cursor: pointer; }
+.link-btn { display: block; width: 100%; background: none; border: none; color: #27c8ff; font-size: 15px; padding: 12px; min-height: 44px; cursor: pointer; }
+.link-btn.muted { color: #888; }
+button.save:not([style*="background"]), button.primary:not([style*="background"]), .fab, .chart-modes button.active, .toast button { color: #04121c; }
+</style>
+</head>
+<body>
+
+<div class="banner" id="backup-banner">
+  Прошло больше 7 дней с последнего бэкапа
+  <button onclick="exportData()">Сохранить бэкап</button>
+</div>
+
+<header>
+  <div>
+    <h1><a href="/" style="color:inherit;text-decoration:none">NEXORA</a> <span>Forge</span></h1>
+    <div class="subtitle">Отслеживай прогресс. Становись сильнее.</div>
+  </div>
+  <button class="user-info" id="user-info" onclick="showAuth()" style="background:none;border:none;padding:8px 12px;min-height:44px;cursor:pointer;">Войти</button>
+</header>
+
+<div id="home" class="screen active">
+  <div class="stats">
+    <div class="stat-card"><div class="label">Тренировок</div><div class="value" id="stat-count">0</div><div class="label">всего</div></div>
+    <div class="stat-card"><div class="label">Прогресс за месяц</div><div class="value" id="stat-progress">—</div><div class="label">объём</div></div>
+    <div class="stat-card"><div class="label">Рекорд</div><div class="value" id="stat-pr">—</div><div class="label" id="stat-pr-ex">—</div></div>
+  </div>
+  <div class="section-title">Последние тренировки <a href="#" onclick="showScreen('history'); return false;">Все →</a></div>
+  <div id="recent-list"></div>
+</div>
+
+<div id="add" class="screen">
+  <h2 style="margin-bottom:16px;" id="add-title">Добавить подход</h2>
+  <label>Упражнение</label>
+  <select id="exercise" onchange="onExerciseChange()"></select>
+  <div id="new-exercise" style="display:none;"><input id="custom-exercise" placeholder="Название упражнения"></div>
+  <div id="sets-container"></div>
+  <button class="primary" style="background:#1c2740; margin-bottom:12px;" onclick="addSetRow()">+ Добавить подход</button>
+  <label>Дата</label>
+  <input type="date" id="date">
+  <label>Заметки (необязательно)</label>
+  <textarea id="notes" rows="2" placeholder="Самочувствие, техника..."></textarea>
+  <button class="save" onclick="saveWorkout()">Сохранить</button>
+  <div style="margin-top:20px;">
+    <label>Таймер отдыха после сохранения</label>
+    <div class="btn-group">
+      <button onclick="setRestPreset(60)">60с</button>
+      <button onclick="setRestPreset(90)">90с</button>
+      <button onclick="setRestPreset(120)">120с</button>
+      <button onclick="setRestPreset(180)">180с</button>
+    </div>
+    <input type="number" id="rest-custom" placeholder="Свои секунды" min="10" max="600">
+  </div>
+</div>
+
+<div id="progress" class="screen">
+  <h2 style="margin-bottom:12px;">Прогресс</h2>
+  <select id="progress-exercise" onchange="drawChart()"></select>
+  <div class="chart-modes">
+    <button class="active" data-mode="weight" onclick="setChartMode('weight', this)">Вес</button>
+    <button data-mode="1rm" onclick="setChartMode('1rm', this)">1RM</button>
+    <button data-mode="volume" onclick="setChartMode('volume', this)">Объём</button>
+  </div>
+  <div class="chart-container">
+    <canvas id="chart"></canvas>
+    <div id="chart-offline" style="display:none; text-align:center; padding:40px; color:#888;">График недоступен офлайн</div>
+  </div>
+  <div id="pr-info"></div>
+</div>
+
+<div id="history" class="screen">
+  <h2 style="margin-bottom:12px;">История</h2>
+  <div class="filter-row">
+    <select id="filter-exercise" onchange="renderHistory()"><option value="">Все упражнения</option></select>
+    <input id="search-notes" placeholder="Поиск по заметкам" oninput="renderHistory()">
+  </div>
+  <div id="history-list"></div>
+  <div class="export-import">
+    <button onclick="exportData()">Экспорт данных</button>
+    <button onclick="document.getElementById('import-file').click()">Импорт</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<div id="exercises" class="screen">
+  <h2 style="margin-bottom:12px;">Упражнения</h2>
+  <div id="exercise-list"></div>
+  <div style="margin-top:20px;">
+    <input id="new-ex-name" placeholder="Новое упражнение">
+    <button class="save" onclick="addCustomExercise()">Добавить</button>
+  </div>
+  <div style="margin-top:30px; text-align:center;">
+    <button class="primary" style="background:#1c2740;" onclick="showAuth()">Аккаунт / Синхронизация</button>
+  </div>
+</div>
+
+
+<div id="auth" class="screen">
+  <div id="auth-guest">
+    <h2 id="auth-title" style="margin-bottom:8px;">Вход</h2>
+    <p class="auth-hint">Нужен только email и пароль. Тренировки будут сохраняться в облаке и появятся на всех твоих устройствах.</p>
+    <form id="auth-form" novalidate>
+      <input type="email" id="auth-email" placeholder="Email" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off">
+      <div class="pass-wrap">
+        <input type="password" id="auth-password" placeholder="Пароль" autocomplete="current-password">
+        <button type="button" id="auth-eye" aria-label="Показать пароль">👁</button>
+      </div>
+      <button type="submit" class="save" id="auth-submit">Войти</button>
+    </form>
+    <button type="button" class="link-btn" id="auth-toggle">Нет аккаунта? Зарегистрироваться</button>
+    <button type="button" class="link-btn muted" id="auth-forgot">Забыл пароль</button>
+    <button type="button" class="link-btn muted" onclick="showScreen('home')">Продолжить без входа</button>
+  </div>
+  <div id="auth-user" style="display:none;">
+    <h2 style="margin-bottom:8px;">Аккаунт</h2>
+    <p class="auth-hint" id="auth-user-email"></p>
+    <button type="button" class="primary" id="btn-sync">Синхронизировать сейчас</button>
+    <button type="button" class="primary" style="background:#1c2740;" id="btn-signout">Выйти</button>
+  </div>
+</div>
+
+<button class="fab" onclick="showScreen('add')">+</button>
+
+<nav>
+  <button class="active" onclick="showScreen('home')"><span>🏠</span>Главная</button>
+  <button onclick="showScreen('progress')"><span>📈</span>Прогресс</button>
+  <button onclick="showScreen('history')"><span>📋</span>История</button>
+  <button onclick="showScreen('exercises')"><span>⚙️</span>Упражнения</button>
+</nav>
+
+<div class="timer-overlay" id="recovery" style="padding:24px;">
+  <h2 style="margin-bottom:12px;">Новый пароль</h2>
+  <input type="password" id="new-password" placeholder="Минимум 6 символов" autocomplete="new-password">
+  <button class="primary" onclick="saveNewPassword()">Сохранить</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="timer-overlay" id="timer-overlay">
+  <div class="time" id="timer-display">00:00</div>
+  <button class="primary" onclick="stopTimer()">Стоп</button>
+</div>
+
+
+
+<script>
+// === НАСТРОЙКИ SUPABASE (заполни после создания проекта) ===
+const SUPABASE_URL = 'https://ditxdujoqenuwkckdogi.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_sqYqSzkFI5hdABATubSbXQ_jpZ9cAZW';
+
+let supabaseClient = null;
+let currentUser = null;
+
+// === Глобальные ===
+let workouts = [];
+let chartInstance = null;
+let chartMode = 'weight';
+let restSeconds = 90;
+let timerInterval = null;
+let editingId = null;
+let lastDeleted = null;
+
+const DEFAULT_EXERCISES = ["Жим лёжа", "Приседания", "Становая тяга", "Жим стоя", "Бицепс", "Трицепс", "Подтягивания"];
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, '&#039;');
+}
+function getLocalDate() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function formatDate(d) {
+  const date = new Date(d + 'T00:00:00');
+  const today = new Date();
+  const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return 'Сегодня';
+  if (date.toDateString() === yesterday.toDateString()) return 'Вчера';
+  return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function toast(msg, undoFn = null) {
+  const el = document.getElementById('toast');
+  el.innerHTML = escapeHtml(msg);
+  if (undoFn) {
+    const btn = document.createElement('button');
+    btn.textContent = 'Отменить';
+    btn.onclick = () => { undoFn(); el.style.display = 'none'; };
+    el.appendChild(btn);
+  }
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = 'none', undoFn ? 5000 : 2000);
+}
+function epley(weight, reps) { return (!reps || reps <= 1) ? weight : weight * (1 + reps / 30); }
+
+// === IndexedDB ===
+let db;
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('silovoyDB', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('workouts')) d.createObjectStore('workouts', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+async function loadFromIDB() {
+  if (!db) return [];
+  return new Promise(resolve => {
+    const tx = db.transaction('workouts', 'readonly');
+    const req = tx.objectStore('workouts').getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+async function saveToIDB(data) {
+  if (!db) return;
+  const tx = db.transaction('workouts', 'readwrite');
+  const store = tx.objectStore('workouts');
+  store.clear();
+  data.forEach(w => store.put(w));
+  return new Promise(r => tx.oncomplete = r);
+}
+async function getMeta(key) {
+  if (!db) return null;
+  return new Promise(resolve => {
+    const req = db.transaction('meta', 'readonly').objectStore('meta').get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+async function setMeta(key, value) {
+  if (!db) return;
+  db.transaction('meta', 'readwrite').objectStore('meta').put(value, key);
+}
+async function persistStorage() {
+  if (navigator.storage && navigator.storage.persist) try { await navigator.storage.persist(); } catch(e) {}
+}
+
+function migrateWorkout(w) {
+  if (!w.sets && w.weight != null) {
+    w.sets = Array.from({length: w.sets || 1}, () => ({ weight: w.weight, reps: w.reps || 1 }));
+  }
+  if (!w.sets) w.sets = [];
+  return w;
+}
+
+async function initStorage() {
+  try {
+    await openDB();
+    await persistStorage();
+    let fromIDB = await loadFromIDB();
+    let fromLS = [];
+    try { const raw = localStorage.getItem('workouts'); if (raw) fromLS = JSON.parse(raw); } catch(e) {}
+    if (fromIDB.length === 0 && fromLS.length > 0) {
+      workouts = fromLS.map(migrateWorkout);
+      await saveToIDB(workouts);
+      localStorage.setItem('workouts', JSON.stringify(workouts));
+    } else if (fromIDB.length > 0) {
+      workouts = fromIDB.map(migrateWorkout);
+      localStorage.setItem('workouts', JSON.stringify(workouts));
+    } else workouts = [];
+  } catch(e) {
+    try { const raw = localStorage.getItem('workouts'); workouts = raw ? JSON.parse(raw).map(migrateWorkout) : []; } catch(e2) { workouts = []; }
+  }
+  checkBackupReminder();
+}
+
+async function saveAll() {
+  localStorage.setItem('workouts', JSON.stringify(workouts));
+  await saveToIDB(workouts);
+  if (currentUser) sync();
+}
+
+async function checkBackupReminder() {
+  const last = await getMeta('lastExport') || localStorage.getItem('lastExport');
+  if (!last || Date.now() - Number(last) > 7 * 86400000) {
+    document.getElementById('backup-banner').style.display = 'block';
+  }
+}
+
+// === Supabase ===
+async function initSupabase() {
+  console.log("initSupabase called", SUPABASE_URL);
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    toast('Ключи Supabase не заданы');
+    return;
+  }
+  if (!window.supabase) {
+    toast('Библиотека Supabase не загрузилась. Проверь интернет');
+    return;
+  }
+  try {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') document.getElementById('recovery').style.display = 'flex';
+      const prevId = currentUser?.id;
+      currentUser = session?.user || null;
+      updateUserUI();
+      if (currentUser && currentUser.id !== prevId) {
+        const uid = currentUser.id;
+        setTimeout(() => useAccount(uid), 0);
+      }
+    });
+  } catch (e) {
+    console.error(e);
+    toast('Ошибка инициализации Supabase: ' + e.message);
+  }
+}
+
+function updateUserUI() {
+  const el = document.getElementById('user-info');
+  el.textContent = currentUser ? currentUser.email.split('@')[0] : 'Войти';
+  document.getElementById('auth-guest').style.display = currentUser ? 'none' : 'block';
+  document.getElementById('auth-user').style.display = currentUser ? 'block' : 'none';
+  if (currentUser) document.getElementById('auth-user-email').textContent = currentUser.email;
+}
+
+function showAuth() { showScreen('auth'); updateUserUI(); }
+function hideAuth() { showScreen('home'); }
+
+let authMode = 'signin';
+function setAuthMode(mode) {
+  authMode = mode;
+  const up = mode === 'signup';
+  document.getElementById('auth-title').textContent = up ? 'Регистрация' : 'Вход';
+  document.getElementById('auth-submit').textContent = up ? 'Создать аккаунт' : 'Войти';
+  document.getElementById('auth-toggle').textContent = up ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+  document.getElementById('auth-forgot').style.display = up ? 'none' : 'block';
+  document.getElementById('auth-password').placeholder = up ? 'Пароль (минимум 6 символов)' : 'Пароль';
+  document.getElementById('auth-password').autocomplete = up ? 'new-password' : 'current-password';
+}
+
+function authError(err) {
+  const msg = (typeof err === 'string' ? err : err?.message) || '';
+  const code = (typeof err === 'object' && err?.code) || '';
+  const m = msg.toLowerCase();
+  if (code === 'over_email_send_rate_limit' || m.includes('email rate limit'))
+    return 'Лимит писем сервиса исчерпан (это не твои попытки). Подожди около часа или войди, если аккаунт уже создан';
+  if (code === 'over_request_rate_limit' || m.includes('too many') || m.includes('request rate'))
+    return 'Слишком много запросов с этого адреса, подожди пару минут';
+  if (m.includes('invalid login')) return 'Неверный email или пароль';
+  if (m.includes('already registered')) return 'Этот email уже зарегистрирован. Нажми «Войти»';
+  if (m.includes('email not confirmed')) return 'Подтверди email по ссылке из письма и войди снова';
+  if (m.includes('password') && m.includes('6')) return 'Пароль минимум 6 символов';
+  if (m.includes('valid email') || m.includes('invalid format')) return 'Проверь email';
+  if (m.includes('network') || m.includes('fetch')) return 'Нет интернета';
+  return 'Ошибка: ' + msg;
+}
+
+async function doAuth() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!email || !password) return toast('Введи email и пароль');
+  if (authMode === 'signup' && password.length < 6) return toast('Пароль минимум 6 символов');
+  if (!supabaseClient) return toast('Нет связи с облаком. Проверь интернет');
+  const btn = document.getElementById('auth-submit');
+  btn.disabled = true;
+  try {
+    if (authMode === 'signin') {
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return toast(authError(error));
+      toast('Добро пожаловать!');
+      hideAuth();
+    } else {
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) { if (error.code === 'over_email_send_rate_limit' || /email rate limit/i.test(error.message)) setAuthMode('signin'); return toast(authError(error)); }
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        setAuthMode('signin');
+        return toast('Этот email уже зарегистрирован. Нажми «Войти»');
+      }
+      if (data.session) { toast('Аккаунт создан!'); hideAuth(); }
+      else { setAuthMode('signin'); toast('Подтверди email по ссылке из письма, потом войди'); }
+    }
+  } catch (e) {
+    toast(authError(e));
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function doForgot() {
+  const email = document.getElementById('auth-email').value.trim();
+  if (!email) return toast('Введи email, и я отправлю ссылку для сброса');
+  if (!supabaseClient) return toast('Нет связи с облаком. Проверь интернет');
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+  toast(error ? authError(error) : 'Письмо со ссылкой отправлено');
+}
+
+async function doSignOut() {
+  await sync();
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  await stashAccount();
+  updateExerciseSelects();
+  currentUser = null;
+  updateUserUI();
+  toast('Вы вышли из аккаунта');
+  hideAuth();
+}
+
+async function syncNow() {
+  if (await sync()) toast('Синхронизировано с облаком');
+}
+
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } };
+const getTrash = () => readJSON('trash', {});
+const setTrash = t => localStorage.setItem('trash', JSON.stringify(t));
+
+async function saveLocal() {
+  localStorage.setItem('workouts', JSON.stringify(workouts));
+  await saveToIDB(workouts);
+}
+
+let syncing = null, syncAgain = false;
+function sync() {
+  if (syncing) { syncAgain = true; return syncing; }
+  syncing = (async () => {
+    let ok;
+    do { syncAgain = false; ok = await syncOnce(); } while (syncAgain);
+    syncing = null;
+    return ok;
+  })();
+  return syncing;
+}
+
+// Побеждает более поздняя правка, удаление тоже считается правкой
+async function syncOnce() {
+  if (!supabaseClient || !currentUser) return false;
+  const uid = currentUser.id;
+  try {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabaseClient.from('workouts').select('*').order('id').range(from, from + 999);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    if (currentUser?.id !== uid || localStorage.getItem('owner') !== uid) return false;
+    const trash = getTrash();
+    const local = new Map(workouts.map(w => [w.id, w]));
+    Object.values(trash).forEach(w => local.set(w.id, { ...w, deleted: true }));
+    const remoteTime = new Map();
+    rows.forEach(r => {
+      const t = Date.parse(r.updated_at) || 0;
+      remoteTime.set(r.id, t);
+      const mine = local.get(r.id);
+      if (!mine || t >= (mine.updatedAt || 0))
+        local.set(r.id, { id: r.id, exercise: r.exercise, date: r.date, sets: r.sets || [], notes: r.notes || '', updatedAt: t, deleted: !!r.deleted });
+    });
+    const all = [...local.values()];
+    workouts = all.filter(w => !w.deleted);
+    setTrash(Object.fromEntries(all.filter(w => w.deleted).map(w => [w.id, w])));
+    await saveLocal();
+    const toPush = all.filter(w => !remoteTime.has(w.id) || (w.updatedAt || 0) > remoteTime.get(w.id)).map(w => ({
+      id: w.id, user_id: uid, exercise: w.exercise, date: w.date, sets: w.sets,
+      notes: w.notes || null, deleted: !!w.deleted,
+      updated_at: new Date(w.updatedAt || Date.now()).toISOString()
+    }));
+    if (toPush.length) {
+      const { error } = await supabaseClient.from('workouts').upsert(toPush, { onConflict: 'id' });
+      if (error) throw error;
+    }
+    refresh();
+    return true;
+  } catch (e) {
+    console.error(e);
+    toast('Ошибка синхронизации');
+    return false;
+  }
+}
+
+function refresh() {
+  renderHome();
+  if (document.getElementById('history').classList.contains('active')) renderHistory();
+}
+
+// Данные каждого аккаунта на этом устройстве хранятся отдельно
+async function stashAccount() {
+  const owner = localStorage.getItem('owner');
+  if (!owner) return;
+  localStorage.setItem('stash_' + owner, JSON.stringify({ workouts, trash: getTrash(), custom: readJSON('customExercises', []) }));
+  localStorage.removeItem('owner');
+  workouts = []; editingId = null;
+  setTrash({});
+  localStorage.removeItem('customExercises');
+  await saveLocal();
+}
+async function useAccount(uid) {
+  if (localStorage.getItem('owner') !== uid) {
+    await stashAccount();
+    const old = readJSON('stash_' + uid, null);
+    if (old) {
+      const ids = new Set(old.workouts.map(w => w.id));
+      workouts = old.workouts.concat(workouts.filter(w => !ids.has(w.id)));
+      setTrash(old.trash);
+      localStorage.setItem('customExercises', JSON.stringify([...new Set([...old.custom, ...readJSON('customExercises', [])])]));
+      localStorage.removeItem('stash_' + uid);
+      await saveLocal();
+    }
+    localStorage.setItem('owner', uid);
+    updateExerciseSelects(); refresh();
+  }
+  if (await sync()) toast('Синхронизировано с облаком');
+}
+
+async function saveNewPassword() {
+  const password = document.getElementById('new-password').value;
+  if (password.length < 6) return toast('Пароль минимум 6 символов');
+  const { error } = await supabaseClient.auth.updateUser({ password });
+  if (error) return toast(authError(error));
+  document.getElementById('recovery').style.display = 'none';
+  toast('Пароль изменён');
+}
+
+// === Упражнения, форма, сохранение и т.д. (как раньше) ===
+function getExercises() {
+  const fromData = [...new Set(workouts.map(w => w.exercise))];
+  const custom = JSON.parse(localStorage.getItem('customExercises') || '[]');
+  return [...new Set([...DEFAULT_EXERCISES, ...custom, ...fromData])];
+}
+function updateExerciseSelects() {
+  const exercises = getExercises();
+  const opts = exercises.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+  document.getElementById('exercise').innerHTML = opts + '<option value="__new__">+ Добавить своё</option>';
+  document.getElementById('progress-exercise').innerHTML = opts;
+  document.getElementById('filter-exercise').innerHTML = '<option value="">Все упражнения</option>' + opts;
+}
+function onExerciseChange() {
+  const val = document.getElementById('exercise').value;
+  document.getElementById('new-exercise').style.display = val === '__new__' ? 'block' : 'none';
+  if (val && val !== '__new__') autofillLast(val);
+}
+function autofillLast(ex) {
+  const last = [...workouts].reverse().find(w => w.exercise === ex);
+  if (last && last.sets && last.sets.length) {
+    document.getElementById('sets-container').innerHTML = '';
+    last.sets.forEach(s => addSetRow(s.weight, s.reps));
+  }
+}
+function addCustomExercise() {
+  const name = document.getElementById('new-ex-name').value.trim();
+  if (!name) return;
+  let custom = JSON.parse(localStorage.getItem('customExercises') || '[]');
+  if (!custom.includes(name) && !DEFAULT_EXERCISES.includes(name)) {
+    custom.push(name);
+    localStorage.setItem('customExercises', JSON.stringify(custom));
+  }
+  document.getElementById('new-ex-name').value = '';
+  renderExercises();
+  updateExerciseSelects();
+  toast('Упражнение добавлено');
+}
+function deleteCustomExercise(name) {
+  if (!confirm('Удалить упражнение из списка? История останется.')) return;
+  let custom = JSON.parse(localStorage.getItem('customExercises') || '[]');
+  custom = custom.filter(e => e !== name);
+  localStorage.setItem('customExercises', JSON.stringify(custom));
+  renderExercises();
+  updateExerciseSelects();
+}
+function renderExercises() {
+  const exercises = getExercises();
+  const custom = JSON.parse(localStorage.getItem('customExercises') || '[]');
+  document.getElementById('exercise-list').innerHTML = exercises.map(e => `
+    <div class="workout-card">
+      <div class="info"><div class="name">${escapeHtml(e)}</div></div>
+      ${custom.includes(e) ? `<button class="delete-btn" style="background:#1c2740;color:#27c8ff;border:none;padding:8px 12px;border-radius:8px;" onclick="deleteCustomExercise('${escapeHtml(e).replace(/'/g,"\\'")}')">Удалить</button>` : ''}
+    </div>
+  `).join('');
+}
+function addSetRow(weight = '', reps = '') {
+  const div = document.createElement('div');
+  div.className = 'set-row';
+  div.innerHTML = `
+    <input type="number" step="0.5" placeholder="Вес кг" class="set-weight" value="${weight}">
+    <div class="btn-group" style="margin:0; flex:0 0 auto;">
+      <button type="button" onclick="adjust(this, 'weight', -2.5)">−2.5</button>
+      <button type="button" onclick="adjust(this, 'weight', 2.5)">+2.5</button>
+    </div>
+    <input type="number" placeholder="Повт." class="set-reps" value="${reps}">
+    <div class="btn-group" style="margin:0; flex:0 0 auto;">
+      <button type="button" onclick="adjust(this, 'reps', -1)">−1</button>
+      <button type="button" onclick="adjust(this, 'reps', 1)">+1</button>
+    </div>
+    <button class="remove-set" onclick="this.parentElement.remove()">×</button>
+  `;
+  document.getElementById('sets-container').appendChild(div);
+}
+function adjust(btn, type, delta) {
+  const row = btn.closest('.set-row');
+  const input = row.querySelector(type === 'weight' ? '.set-weight' : '.set-reps');
+  let val = parseFloat(input.value) || 0;
+  val = Math.max(0, val + delta);
+  input.value = type === 'weight' ? (val % 1 === 0 ? val : val.toFixed(1)) : val;
+}
+function setRestPreset(sec) {
+  restSeconds = sec;
+  document.getElementById('rest-custom').value = sec;
+  toast(`Таймер: ${sec} сек`);
+}
+async function saveWorkout() {
+  let exercise = document.getElementById('exercise').value;
+  if (exercise === '__new__') {
+    exercise = document.getElementById('custom-exercise').value.trim();
+    if (!exercise) return toast('Введи название упражнения');
+    let custom = JSON.parse(localStorage.getItem('customExercises') || '[]');
+    if (!custom.includes(exercise)) {
+      custom.push(exercise);
+      localStorage.setItem('customExercises', JSON.stringify(custom));
+    }
+  }
+  const date = document.getElementById('date').value || getLocalDate();
+  const notes = document.getElementById('notes').value.trim();
+  const setRows = document.querySelectorAll('.set-row');
+  const sets = [];
+  setRows.forEach(row => {
+    const w = parseFloat(row.querySelector('.set-weight').value);
+    const r = parseInt(row.querySelector('.set-reps').value);
+    if (w > 0 && r > 0) sets.push({ weight: w, reps: r });
+  });
+  if (!exercise || sets.length === 0) return toast('Заполни упражнение и хотя бы один подход');
+  const item = { id: editingId || Date.now(), exercise, date, sets, notes, updatedAt: Date.now() };
+  if (editingId) {
+    const idx = workouts.findIndex(w => w.id === editingId);
+    if (idx >= 0) workouts[idx] = item;
+    editingId = null;
+    document.getElementById('add-title').textContent = 'Добавить подход';
+  } else workouts.push(item);
+  await saveAll();
+  toast('Сохранено!');
+  showScreen('home');
+  resetForm();
+  startRestTimer();
+}
+function resetForm() {
+  document.getElementById('sets-container').innerHTML = '';
+  addSetRow();
+  document.getElementById('notes').value = '';
+  document.getElementById('custom-exercise').value = '';
+  document.getElementById('new-exercise').style.display = 'none';
+  editingId = null;
+}
+function editWorkout(id) {
+  const w = workouts.find(x => x.id === id);
+  if (!w) return;
+  editingId = id;
+  document.getElementById('add-title').textContent = 'Редактировать';
+  document.getElementById('exercise').value = w.exercise;
+  document.getElementById('date').value = w.date;
+  document.getElementById('notes').value = w.notes || '';
+  document.getElementById('sets-container').innerHTML = '';
+  (w.sets || []).forEach(s => addSetRow(s.weight, s.reps));
+  showScreen('add');
+}
+function repeatWorkout(id) {
+  const w = workouts.find(x => x.id === id);
+  if (!w) return;
+  editingId = null;
+  document.getElementById('add-title').textContent = 'Добавить подход';
+  document.getElementById('exercise').value = w.exercise;
+  document.getElementById('date').value = getLocalDate();
+  document.getElementById('notes').value = '';
+  document.getElementById('sets-container').innerHTML = '';
+  (w.sets || []).forEach(s => addSetRow(s.weight, s.reps));
+  showScreen('add');
+}
+async function deleteWorkout(id) {
+  const w = workouts.find(x => x.id === id);
+  if (!w) return;
+  lastDeleted = w;
+  workouts = workouts.filter(x => x.id !== id);
+  setTrash({ ...getTrash(), [id]: { ...w, updatedAt: Date.now() } });
+  await saveAll();
+  renderHistory();
+  renderHome();
+  toast('Запись удалена', async () => {
+    const trash = getTrash();
+    delete trash[lastDeleted.id];
+    setTrash(trash);
+    workouts.push({ ...lastDeleted, updatedAt: Date.now() });
+    await saveAll();
+    renderHistory();
+    renderHome();
+    toast('Восстановлено');
+  });
+}
+function startRestTimer() {
+  const custom = parseInt(document.getElementById('rest-custom').value);
+  const sec = custom > 0 ? custom : restSeconds;
+  if (sec < 10) return;
+  let remaining = sec;
+  const overlay = document.getElementById('timer-overlay');
+  const display = document.getElementById('timer-display');
+  overlay.style.display = 'flex';
+  const update = () => {
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    display.textContent = `${m}:${String(s).padStart(2,'0')}`;
+  };
+  update();
+  timerInterval = setInterval(() => {
+    remaining--;
+    update();
+    if (remaining <= 0) {
+      stopTimer();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      toast('Отдых окончен!');
+    }
+  }, 1000);
+}
+function stopTimer() {
+  clearInterval(timerInterval);
+  document.getElementById('timer-overlay').style.display = 'none';
+}
+function getMaxWeight(w) {
+  if (!w.sets || !w.sets.length) return w.weight || 0;
+  return Math.max(...w.sets.map(s => s.weight));
+}
+function getVolume(w) {
+  if (!w.sets || !w.sets.length) return (w.weight || 0) * (w.reps || 0) * (w.sets || 1);
+  return w.sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
+}
+function isPR(w) {
+  const max = getMaxWeight(w);
+  const earlier = workouts.filter(x => x.exercise === w.exercise && x.date < w.date);
+  return earlier.every(x => getMaxWeight(x) < max);
+}
+function renderHome() {
+  const recent = [...workouts].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 10);
+  document.getElementById('recent-list').innerHTML = recent.map(w => `
+    <div class="workout-card">
+      <div class="icon">🏋️</div>
+      <div class="info">
+        <div class="name">${escapeHtml(w.exercise)} ${isPR(w) ? '🏆' : ''}</div>
+        <div class="details">${(w.sets||[]).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>
+        <div class="meta">${formatDate(w.date)} ${w.notes ? '• ' + escapeHtml(w.notes) : ''}</div>
+      </div>
+    </div>
+  `).join('') || '<p style="padding:20px;color:#666;text-align:center;">Пока нет записей. Добавь первую тренировку!</p>';
+  document.getElementById('stat-count').textContent = workouts.length;
+  const now = new Date();
+  const d30 = new Date(now); d30.setDate(d30.getDate() - 30);
+  const d60 = new Date(now); d60.setDate(d60.getDate() - 60);
+  const last30 = workouts.filter(w => new Date(w.date) >= d30);
+  const prev30 = workouts.filter(w => { const dt = new Date(w.date); return dt >= d60 && dt < d30; });
+  const volLast = last30.reduce((s, w) => s + getVolume(w), 0);
+  const volPrev = prev30.reduce((s, w) => s + getVolume(w), 0);
+  let prog = '—';
+  if (volPrev > 0 && last30.length > 0) {
+    const pct = Math.round((volLast - volPrev) / volPrev * 100);
+    prog = (pct >= 0 ? '+' : '') + pct + '%';
+  }
+  document.getElementById('stat-progress').textContent = prog;
+  if (workouts.length) {
+    const lastEx = recent[0].exercise;
+    const maxForEx = Math.max(...workouts.filter(w => w.exercise === lastEx).map(getMaxWeight));
+    document.getElementById('stat-pr').textContent = maxForEx + ' кг';
+    document.getElementById('stat-pr-ex').textContent = lastEx;
+  }
+}
+function renderHistory() {
+  const filter = document.getElementById('filter-exercise').value;
+  const search = document.getElementById('search-notes').value.toLowerCase();
+  let list = [...workouts].sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
+  if (filter) list = list.filter(w => w.exercise === filter);
+  if (search) list = list.filter(w => (w.notes || '').toLowerCase().includes(search));
+  const groups = {};
+  list.forEach(w => { if (!groups[w.date]) groups[w.date] = []; groups[w.date].push(w); });
+  let html = '';
+  Object.keys(groups).sort((a,b) => b.localeCompare(a)).forEach(date => {
+    html += `<div class="day-group">${formatDate(date)}</div>`;
+    groups[date].forEach(w => {
+      html += `
+        <div class="workout-card">
+          <div class="icon">🏋️</div>
+          <div class="info">
+            <div class="name">${escapeHtml(w.exercise)} ${isPR(w) ? '🏆' : ''}</div>
+            <div class="details">${(w.sets||[]).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>
+            <div class="meta">${w.notes ? escapeHtml(w.notes) : ''}</div>
+          </div>
+          <div class="actions">
+            <button onclick="repeatWorkout(${w.id})">Повт.</button>
+            <button onclick="editWorkout(${w.id})">Ред.</button>
+            <button onclick="deleteWorkout(${w.id})">Удал.</button>
+          </div>
+        </div>
+      `;
+    });
+  });
+  document.getElementById('history-list').innerHTML = html || '<p style="text-align:center;color:#666;padding:40px;">История пуста</p>';
+}
+function setChartMode(mode, btn) {
+  chartMode = mode;
+  document.querySelectorAll('.chart-modes button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawChart();
+}
+function drawChart() {
+  const exercise = document.getElementById('progress-exercise').value;
+  if (!exercise) return;
+  const offline = document.getElementById('chart-offline');
+  const canvas = document.getElementById('chart');
+  if (typeof Chart === 'undefined') { offline.style.display = 'block'; canvas.style.display = 'none'; return; }
+  offline.style.display = 'none'; canvas.style.display = 'block';
+  const data = workouts.filter(w => w.exercise === exercise).sort((a,b) => a.date.localeCompare(b.date));
+  const byDay = {};
+  data.forEach(w => { if (!byDay[w.date]) byDay[w.date] = []; byDay[w.date].push(w); });
+  const days = Object.keys(byDay).sort();
+  const labels = days.map(d => new Date(d + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }));
+  const values = days.map(d => {
+    const ws = byDay[d];
+    if (chartMode === 'weight') return Math.max(...ws.map(getMaxWeight));
+    if (chartMode === '1rm') return Math.max(...ws.map(w => Math.max(...(w.sets||[]).map(s => epley(s.weight, s.reps)))));
+    return ws.reduce((sum, w) => sum + getVolume(w), 0);
+  });
+  if (chartInstance) chartInstance.destroy();
+  const ctx = canvas.getContext('2d');
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ label: chartMode, data: values, borderColor: '#27c8ff', backgroundColor: 'rgba(39,200,255,0.15)', tension: 0.3, fill: true, pointBackgroundColor: '#27c8ff', pointRadius: 5 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false, grid: { color: '#1c2740' }, ticks: { color: '#aaa' } }, x: { grid: { color: '#1c2740' }, ticks: { color: '#aaa' } } } }
+  });
+  const maxW = Math.max(...workouts.filter(w => w.exercise === exercise).map(getMaxWeight), 0);
+  const bestSet = workouts.filter(w => w.exercise === exercise).flatMap(w => w.sets || []).reduce((b, s) => epley(s.weight, s.reps) > epley(b.weight, b.reps) ? s : b, {weight:0,reps:1});
+  document.getElementById('pr-info').innerHTML = `
+    <div class="pr-card"><div style="font-size:32px;">🏆</div><div><div>Рекорд веса</div><div class="big">${maxW} кг</div></div></div>
+    <div class="pr-card"><div style="font-size:32px;">📊</div><div><div>Лучший 1RM</div><div class="big">${Math.round(epley(bestSet.weight, bestSet.reps))} кг</div></div></div>
+  `;
+}
+async function exportData() {
+  const blob = new Blob([JSON.stringify(workouts, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `silovoy-backup-${getLocalDate()}.json`;
+  a.click();
+  await setMeta('lastExport', Date.now());
+  localStorage.setItem('lastExport', Date.now());
+  document.getElementById('backup-banner').style.display = 'none';
+  toast('Бэкап сохранён');
+}
+async function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data)) throw new Error('Не массив');
+      localStorage.setItem('workouts_backup_before_import', JSON.stringify(workouts));
+      const choice = confirm('Заменить все данные?\nОК = заменить, Отмена = объединить');
+      const now = Date.now(), trash = getTrash();
+      const incoming = data.map(w => ({ ...migrateWorkout(w), id: Number(w.id), updatedAt: now }));
+      const newIds = new Set(incoming.map(w => w.id));
+      if (choice) {
+        workouts.forEach(w => { if (!newIds.has(w.id)) trash[w.id] = { ...w, updatedAt: now }; });
+        workouts = incoming;
+      } else {
+        const have = new Set(workouts.map(w => w.id));
+        workouts.push(...incoming.filter(w => !have.has(w.id)));
+      }
+      workouts.forEach(w => delete trash[w.id]);
+      setTrash(trash);
+      await saveAll();
+      toast('Импорт выполнен');
+      renderHome(); renderHistory(); updateExerciseSelects();
+    } catch (err) { toast('Ошибка файла'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const map = { home: 0, progress: 1, history: 2, exercises: 3, auth: -1 };
+  if (map[name] >= 0) document.querySelectorAll('nav button')[map[name]].classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'history') { updateExerciseSelects(); renderHistory(); }
+  if (name === 'progress') { updateExerciseSelects(); drawChart(); }
+  if (name === 'add') { document.getElementById('date').value = getLocalDate(); updateExerciseSelects(); if (!editingId) resetForm(); }
+  if (name === 'exercises') renderExercises();
+  const fab = document.querySelector('.fab'); if (fab) fab.style.display = (name === 'auth' || name === 'add') ? 'none' : '';
+}
+
+// === Запуск ===
+document.getElementById('date').value = getLocalDate();
+document.getElementById('rest-custom').value = 90;
+addSetRow();
+
+document.getElementById('auth-form').addEventListener('submit', function(e) { e.preventDefault(); doAuth(); });
+document.getElementById('auth-toggle').addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+document.getElementById('auth-forgot').addEventListener('click', doForgot);
+document.getElementById('auth-eye').addEventListener('click', () => {
+  const i = document.getElementById('auth-password');
+  i.type = i.type === 'password' ? 'text' : 'password';
+});
+document.getElementById('btn-signout').addEventListener('click', doSignOut);
+document.getElementById('btn-sync').addEventListener('click', syncNow);
+setAuthMode('signin');
+
+window.addEventListener('online', () => sync());
+
+initStorage().then(() => {
+  updateExerciseSelects();
+  renderHome();
+  initSupabase();
+});
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/tracker/sw.js');</script>
+</body>
+</html>
