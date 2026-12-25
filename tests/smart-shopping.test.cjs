@@ -151,3 +151,12 @@ test('mobile layout provides wrapping navigation, touch targets and narrow-scree
     ':focus-visible'
   ]) assert.ok(html.includes(fragment), 'missing mobile usability rule: ' + fragment);
 });
+
+
+test('price gap is shown only against the lowest fully comparable and fresh offer', () => {
+  assert.ok(match[1].includes('const bestTotal=bestId?sorted.find(o=>o.id===bestId).total:null'));
+  assert.ok(match[1].includes('bestTotal!==null&&o.total>bestTotal'));
+  assert.ok(match[1].includes('t("aboveLowest")(money(o.total-bestTotal,o.currency))'));
+  assert.ok(match[1].includes('aboveLowest:amount=>'));
+  assert.ok(match[1].includes('priceDatesFresh'));
+});
