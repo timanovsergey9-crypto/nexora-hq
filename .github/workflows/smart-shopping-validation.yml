@@ -4,7 +4,9 @@ on:
   push:
     paths:
       - "apps/smart-shopping/**"
+      - "apps/smart-shopping-api/**"
       - "tests/smart-shopping.test.cjs"
+      - "tests/smart-shopping-api.test.cjs"
       - ".github/workflows/smart-shopping-validation.yml"
   pull_request:
     paths:
