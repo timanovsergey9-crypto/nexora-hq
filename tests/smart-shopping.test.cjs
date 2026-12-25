@@ -34,7 +34,7 @@ test('import validates format, size, currency, costs and web URL scheme', () => 
     'file.size>2*1024*1024',
     'data.format!=="TIMANOV_SMART_SHOPPING"',
     'Number.isFinite(Number(o.price))',
-    '!/^https?:\\/\\//i.test(url)',
+    '!(["http:","https:"].includes(parsed.protocol))',
     'Number.isFinite(delivery)',
     'Number.isFinite(fees)'
   ]) assert.ok(match[1].includes(fragment), 'missing import guard: ' + fragment);
