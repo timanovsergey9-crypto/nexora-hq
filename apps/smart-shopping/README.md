@@ -70,5 +70,9 @@ Provider documentation: https://priceapi.ru/docs (authorization, search endpoint
 - Yandex Market Partner API is for seller business/campaign data and requires partner access.
 - These seller APIs are not treated as public buyer-side search APIs. Do not request seller credentials from ordinary shoppers or claim that marketplace-wide live prices are connected until a permitted source is confirmed.
 
+## Live retailer search adapter status
+
+A separate server-side Cloudflare Worker scaffold now exists at `apps/smart-shopping-api/`. It keeps the PriceAPI key off the browser, requires server-validated Turnstile, restricts searches to documented retailer domains, and applies an IP rate limit. It is **not deployed or connected**: no PriceAPI account/key, Turnstile widget, production hostname or Worker secrets have been configured. The existing manual comparison and retailer links remain the active workflow. See the adapter README before enabling it.
+
 ## Current limitations
 This is a comparison calculator with user-controlled filters, not yet an automatic product search engine. It does not verify seller reputation, warranty terms, returns, stock or prices. It does not place orders or collect payments.
