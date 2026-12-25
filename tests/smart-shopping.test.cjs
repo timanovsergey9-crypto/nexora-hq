@@ -95,3 +95,12 @@ test('best-offer badge requires a recent explicit price-check date', () => {
   assert.ok(match[1].includes('missingPriceDate'));
   assert.ok(match[1].includes('stalePrice'));
 });
+
+test('CSV export is available and protects spreadsheet formula injection', () => {
+  assert.ok(html.includes('id="exportCsv"'));
+  assert.ok(match[1].includes('function csvCell(value)'));
+  assert.ok(match[1].includes('text.replace(/"/g'));
+  assert.ok(match[1].includes('timanov-smart-shopping.csv'));
+  assert.ok(match[1].includes('o.delivery===null?"":o.delivery'));
+  assert.ok(match[1].includes('o.fees===null?"":o.fees'));
+});
