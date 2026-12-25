@@ -6,6 +6,7 @@
 <title>NEXORA Forge — дневник тренировок</title>
 <link rel="manifest" href="/tracker/manifest.webmanifest">
 <link rel="icon" href="/tracker/icon.svg">
+<link rel="apple-touch-icon" href="/tracker/icon-192.png">
 <meta name="theme-color" content="#111111">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -98,6 +99,7 @@ button.save:not([style*="background"]), button.primary:not([style*="background"]
   </div>
   <p class="auth-hint" style="padding:0 16px;">Данные хранятся на этом телефоне. Копию отправляй себе в мессенджер или на почту.</p>
   <button class="primary" style="display:block;width:calc(100% - 32px);margin:0 16px 12px;" onclick="shareBackup()">📤 Сохранить копию</button>
+  <button class="primary" id="install-btn" style="display:block;width:calc(100% - 32px);margin:0 16px 12px;background:#1c2740;" onclick="installApp()">📲 Установить значок на телефон</button>
   <div class="section-title">Последние тренировки <a href="#" onclick="showScreen('history'); return false;">Все →</a></div>
   <div id="recent-list"></div>
 </div>
@@ -999,5 +1001,16 @@ initStorage().then(() => {
 });
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/tracker/sw.js');</script>
+<script>
+let installEvent = null;
+const installBtn = document.getElementById('install-btn');
+if (matchMedia('(display-mode: standalone)').matches) installBtn.style.display = 'none';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+window.addEventListener('appinstalled', () => installBtn.style.display = 'none');
+function installApp() {
+  if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+  alert('Открой меню браузера (⋮ или ☰) и выбери «Добавить на главный экран» или «Установить приложение».');
+}
+</script>
 </body>
 </html>
