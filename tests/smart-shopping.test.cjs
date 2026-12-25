@@ -13,7 +13,8 @@ test('Smart Shopping contains one inline application script', () => {
 
 test('Smart Shopping JavaScript parses without syntax errors', () => {
   assert.ok(match);
-  assert.doesNotThrow(() => new vm.Script(match[1], { filename: 'smart-shopping.js' }));
+  try { new vm.Script(match[1], { filename: 'smart-shopping.js' }); }
+  catch (error) { assert.fail(error.stack); }
 });
 
 test('untrusted offer text is HTML-escaped before rendering', () => {
@@ -128,4 +129,12 @@ test('offer form dialog exposes modal semantics, initial focus and Escape dismis
 test('manual comparisons support everyday products without a model number', () => {
   assert.ok(html.includes('name="modelNo" maxlength="100" autocomplete="off"'));
   assert.ok(html.includes('Exact model number (if applicable)'));
+});
+
+
+test('manual offer cards can be edited without creating duplicates', () => {
+  assert.ok(match[1].includes('data-edit='));
+  assert.ok(match[1].includes('editingOfferId=offer.id'));
+  assert.ok(match[1].includes('offers=offers.map(o=>o.id===editingOfferId?updated:o)'));
+  assert.ok(match[1].includes('editSave'));
 });
