@@ -37,7 +37,7 @@ The app builds search links from the user's product query for Ozon, Wildberries,
 Open `index.html` in a modern browser. No build step, dependencies, API keys or paid services.
 
 ## Remaining release requirements
-1. Deploy this folder as a **separate** Cloudflare Pages project (root directory `apps/smart-shopping`; build command empty; output directory `.`). This keeps the existing NEXORA site and Worker untouched. The repository code is ready for that separate static deployment, but the live URL is not created from this repository alone.
+1. Deploy this folder as a **separate** Cloudflare Pages project (root directory `apps/smart-shopping`; build command empty; output directory `.`). The `_headers` file applies baseline browser security headers when served by Pages. This keeps the existing NEXORA site and Worker untouched. The repository code is ready for that separate static deployment, but the live URL is not created from this repository alone.
 2. Run real-device browser checks for mobile layout, form workflows, import/export round trips and barcode lookup. CI currently checks JavaScript parsing and regression guards; it is not a substitute for browser automation.
 3. Optional live retailer prices require a provider account/key, a Turnstile site key and a separately deployed server-side Worker. Do not enable until credentials and provider quota are configured; manual entry and store-search links remain the working MVP.
 4. Taxes/duties, delivery estimates, seller reputation, returns and warranty are not independently verified or calculated. Keep unknown values visibly unknown.
