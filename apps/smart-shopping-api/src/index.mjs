@@ -58,6 +58,7 @@ export default { async fetch(request, env) {
     const url = new URL("https://priceapi.ru/v1/search"); url.searchParams.set("site",checked.site); url.searchParams.set("query",checked.query); url.searchParams.set("page","1"); url.searchParams.set("max_age","600"); url.searchParams.set("wait","0");
     const upstream = await fetch(url,{headers:{"Authorization":"Bearer " + env.PRICEAPI_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(15000)});
     const payload = await upstream.json().catch(() => ({}));
+    if (upstream.status === 202 || payload?.status === "pending") return json({error:"search_pending",retryAfter:Number(upstream.headers.get("Retry-After")) || Number(payload?.retry_after) || 10},202,cors);
     if (!upstream.ok) { const status = upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : 502; return json({error:status === 429 ? "provider_rate_limited" : status === 402 ? "provider_quota_exhausted" : "provider_error"},status,cors); }
     return json(sanitizeProviderResult(payload,checked.site),200,cors);
   } catch { return json({error:"upstream_unavailable"},502,cors); }
