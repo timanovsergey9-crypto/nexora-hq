@@ -141,7 +141,7 @@ async function runLiveSearch(query,site,token){
     const items=Array.isArray(data.items)?data.items:[];
     if(!items.length){liveStatus(liveText("No products were returned by this store for that query.","Магазин не нашёл товары по этому запросу."));return}
     liveStatus(liveText(items.length+" results · checked "+(data.checked_at||"time not supplied")+" · verify model and delivery on seller site.", "Найдено: "+items.length+" · проверено: "+(data.checked_at||"время не указано")+" · уточни модель и доставку на сайте продавца."));
-    renderLiveResults(items,data.checked_at||"");
+    renderLiveResults(items,data.checked_at||"",site);
   }catch(error){liveStatus(liveText("Network error. Please try again.","Ошибка соединения. Попробуй ещё раз."))}
   finally{finishLiveSearch(null)}
 }
@@ -151,7 +151,7 @@ function finishLiveSearch(message){
   if(liveWidgetId!==null&&window.turnstile){try{window.turnstile.remove(liveWidgetId)}catch{}}
   liveWidgetId=null;$("#turnstileWidget").replaceChildren();
 }
-function renderLiveResults(items,checkedAt){
+function renderLiveResults(items,checkedAt,site){
   const root=$("#liveResults");root.replaceChildren();
   for(const item of items.slice(0,30)){
     const card=document.createElement("article");card.className="live-result";
