@@ -17,15 +17,26 @@ async function verifyTurnstile(token, request, env, expectedHostname) {
   if (!response.ok) return false; const result = await response.json();
   return result.success === true && result.hostname === expectedHostname && result.action === "smart-shopping-search";
 }
-function safeProviderResult(data) {
+export function sanitizeProviderResult(data, requestedSite) {
+  const safeUrl = value => {
+    if (typeof value !== "string" || value.length > 2048) return null;
+    try {
+      const url = new URL(value);
+      const host = url.hostname.toLowerCase();
+      if (url.protocol !== "https:" || url.username || url.password) return null;
+      if (host !== requestedSite && !host.endsWith("." + requestedSite)) return null;
+      return url.toString();
+    } catch { return null; }
+  };
+  const safeNumber = value => Number.isFinite(value) && value >= 0 ? value : null;
   const items = Array.isArray(data?.items) ? data.items.slice(0,30).map(item => ({
-    url:typeof item.url === "string" ? item.url : null, title:typeof item.title === "string" ? item.title.slice(0,300) : null,
-    brand:typeof item.brand === "string" ? item.brand.slice(0,120) : null, price:Number.isFinite(item.price) ? item.price : null,
-    old_price:Number.isFinite(item.old_price) ? item.old_price : null, currency:typeof item.currency === "string" ? item.currency : null,
-    stock:typeof item.stock === "string" ? item.stock : "unknown", rating:Number.isFinite(item.rating) ? item.rating : null,
-    reviews:Number.isInteger(item.reviews) ? item.reviews : null, seller:typeof item.seller === "string" ? item.seller.slice(0,160) : null
-  })) : [];
-  return { site:data?.site, query:data?.query, total:Number.isFinite(data?.total) ? data.total : null, items, cost:Number.isFinite(data?.cost) ? data.cost : null, checked_at:typeof data?.checked_at === "string" ? data.checked_at : null, warnings:Array.isArray(data?.warnings) ? data.warnings.slice(0,5) : [] };
+    url:safeUrl(item?.url), title:typeof item?.title === "string" ? item.title.slice(0,300) : null,
+    brand:typeof item?.brand === "string" ? item.brand.slice(0,120) : null, price:safeNumber(item?.price),
+    old_price:safeNumber(item?.old_price), currency:typeof item?.currency === "string" && /^[A-Z]{3}$/.test(item.currency) ? item.currency : null,
+    stock:typeof item?.stock === "string" ? item.stock.slice(0,60) : "unknown", rating:Number.isFinite(item?.rating) && item.rating >= 0 && item.rating <= 5 ? item.rating : null,
+    reviews:Number.isInteger(item?.reviews) && item.reviews >= 0 ? item.reviews : null, seller:typeof item?.seller === "string" ? item.seller.slice(0,160) : null
+  })).filter(item => item.url) : [];
+  return { site:requestedSite, query:typeof data?.query === "string" ? data.query.slice(0,200) : null, total:Number.isInteger(data?.total) && data.total >= 0 ? data.total : null, items, cost:safeNumber(data?.cost), checked_at:typeof data?.checked_at === "string" ? data.checked_at.slice(0,40) : null, warnings:Array.isArray(data?.warnings) ? data.warnings.filter(value => typeof value === "string").slice(0,5).map(value => value.slice(0,300)) : [] };
 }
 export default { async fetch(request, env) {
   const origin = request.headers.get("Origin"); const configuredOrigin = env.ALLOWED_ORIGIN;
@@ -48,6 +59,6 @@ export default { async fetch(request, env) {
     const upstream = await fetch(url,{headers:{"Authorization":"Bearer " + env.PRICEAPI_KEY,"Accept":"application/json"},signal:AbortSignal.timeout(15000)});
     const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) { const status = upstream.status === 429 ? 429 : upstream.status === 402 ? 402 : 502; return json({error:status === 429 ? "provider_rate_limited" : status === 402 ? "provider_quota_exhausted" : "provider_error"},status,cors); }
-    return json(safeProviderResult(payload),200,cors);
+    return json(sanitizeProviderResult(payload,checked.site),200,cors);
   } catch { return json({error:"upstream_unavailable"},502,cors); }
 } };
