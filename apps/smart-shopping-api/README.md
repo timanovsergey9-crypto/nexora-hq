@@ -8,7 +8,7 @@ Isolated Cloudflare Worker for optional live retailer search. It does not change
 - Every search requires a Turnstile token validated server-side; hostname and action are checked.
 - Cloudflare Rate Limiting caps each IP at 5 calls per 60 seconds (approximate, per Cloudflare location).
 - One store and one query per request; store is selected from a fixed allowlist; query is capped at 200 characters.
-- Provider results are reduced to an allowlisted schema. Provider error bodies and secrets are never returned.
+- Provider results are reduced to an allowlisted schema. Only HTTPS product links on the exact requested retailer domain (or its subdomains) are retained; credentials, foreign hosts, unsafe schemes, negative prices, invalid currencies and out-of-range ratings are discarded. Provider error bodies and secrets are never returned.
 - Search uses page 1, max_age 600 seconds and wait 0. Provider cost and checked_at are returned.
 - The adapter fails closed when any required secret/configuration is missing.
 
