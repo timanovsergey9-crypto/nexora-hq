@@ -160,3 +160,12 @@ test('price gap is shown only against the lowest fully comparable and fresh offe
   assert.ok(match[1].includes('aboveLowest:amount=>'));
   assert.ok(match[1].includes('priceDatesFresh'));
 });
+
+
+test('price freshness warnings distinguish missing, invalid or future, and stale dates', () => {
+  assert.ok(match[1].includes('invalidPriceDate:'));
+  assert.ok(match[1].includes('!Number.isFinite(Date.parse(o.checkedAt))'));
+  assert.ok(match[1].includes('Date.parse(o.checkedAt)-Date.now()>86400000'));
+  assert.ok(match[1].includes('t("missingPriceDate")'));
+  assert.ok(match[1].includes('t("stalePrice")'));
+});
