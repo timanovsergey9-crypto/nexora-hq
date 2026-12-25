@@ -177,3 +177,10 @@ test("JSON import rejects impossible calendar dates and oversized product labels
   assert.ok(match[1].includes("!validDateOnly(o.checkedAt)"));
   assert.ok(match[1].includes("data.product.length>2000"));
 });
+
+test("manual offer form validates product URLs without accepting credentials or oversized links", () => {
+  assert.ok(match[1].includes("new URL(url)"));
+  assert.ok(match[1].includes("parsed.username||parsed.password"));
+  assert.ok(match[1].includes("url.length>2048"));
+  assert.ok(match[1].includes('["http:","https:"]'));
+});
