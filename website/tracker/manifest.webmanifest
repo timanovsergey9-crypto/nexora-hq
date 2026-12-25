@@ -1,10 +1,10 @@
 {
-  "name": "Силовой Трекер",
-  "short_name": "Трекер",
+  "name": "NEXORA Forge",
+  "short_name": "Forge",
   "start_url": "/tracker/",
   "scope": "/tracker/",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#090d18",
+  "theme_color": "#090d18",
   "icons": [{ "src": "/tracker/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
