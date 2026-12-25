@@ -36,13 +36,11 @@ The app builds search links from the user's product query for Ozon, Wildberries,
 ## Run locally
 Open `index.html` in a modern browser. No build step, dependencies, API keys or paid services.
 
-## Next engineering milestones
-1. Add explicit data freshness/source fields and distinguish unknown from confirmed zero costs. Delivery destination is now captured per offer, but duties and taxes are not calculated automatically.
-2. Add structured product identity (brand, model, GTIN/EAN) and variant matching.
-3. Research and implement permitted free product-data sources/adapters; never scrape sites against their terms.
-4. Add country, shipping destination and tax/duty assumptions.
-5. Add price history only after a reliable source and update schedule exist.
-6. Browser-level interaction tests for mobile layout, form workflows and import/export round trips.
+## Remaining release requirements
+1. Deploy this folder as a **separate** Cloudflare Pages project (root directory `apps/smart-shopping`; build command empty; output directory `.`). This keeps the existing NEXORA site and Worker untouched. The repository code is ready for that separate static deployment, but the live URL is not created from this repository alone.
+2. Run real-device browser checks for mobile layout, form workflows, import/export round trips and barcode lookup. CI currently checks JavaScript parsing and regression guards; it is not a substitute for browser automation.
+3. Optional live retailer prices require a provider account/key, a Turnstile site key and a separately deployed server-side Worker. Do not enable until credentials and provider quota are configured; manual entry and store-search links remain the working MVP.
+4. Taxes/duties, delivery estimates, seller reputation, returns and warranty are not independently verified or calculated. Keep unknown values visibly unknown.
 
 ## External data and attribution
 
