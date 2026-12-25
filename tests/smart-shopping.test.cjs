@@ -138,3 +138,16 @@ test('manual offer cards can be edited without creating duplicates', () => {
   assert.ok(match[1].includes('offers=offers.map(o=>o.id===editingOfferId?updated:o)'));
   assert.ok(match[1].includes('editSave'));
 });
+
+
+test('mobile layout provides wrapping navigation, touch targets and narrow-screen safeguards', () => {
+  for (const fragment of [
+    'Mobile usability pass',
+    '@media(max-width:720px)',
+    '.topright{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))',
+    'button,.store-search-links a{min-height:44px}',
+    '@media(max-width:380px)',
+    'prefers-reduced-motion:reduce',
+    ':focus-visible'
+  ]) assert.ok(html.includes(fragment), 'missing mobile usability rule: ' + fragment);
+});
