@@ -5,6 +5,10 @@ compatibility_date = "2026-12-25"
 [observability]
 enabled = true
 
+[vars]
+ALLOWED_ORIGIN = "https://timanovsergey9-crypto.github.io"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHA1esWPBkNNjDQ5"
+
 [[ratelimits]]
 name = "SEARCH_LIMITER"
 namespace_id = "725194"
