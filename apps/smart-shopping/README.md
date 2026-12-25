@@ -18,6 +18,7 @@ A bilingual (English/Russian), mobile-first comparison workspace focused on the 
 - Browser-local persistence; no account or backend.
 - Optional barcode recall lookup through ProductGuru's public read-only API. Shows source-linked authority notices when listed; a missing record is not proof of safety.
 - Export/import comparisons as JSON, with file-size, format, currency, cost and URL validation.
+- Export a spreadsheet-ready CSV report with product identity, seller, price breakdown, delivery, fees, warranty, destination and price-check date. Unknown delivery/fee values stay blank; text cells are quoted and formula-like text is neutralized to reduce spreadsheet formula injection risk.
 - RU/EN interface.
 
 ## Store search links
