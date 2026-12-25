@@ -12,6 +12,8 @@ on:
     paths:
       - "apps/smart-shopping/**"
       - "tests/smart-shopping.test.cjs"
+      - "tests/smart-shopping-api.test.cjs"
+      - "apps/smart-shopping-api/**"
       - ".github/workflows/smart-shopping-validation.yml"
   workflow_dispatch:
 
@@ -27,4 +29,4 @@ jobs:
         with:
           node-version: 20
       - name: Run Smart Shopping checks
-        run: node --test tests/smart-shopping.test.cjs
+        run: node --test tests/smart-shopping.test.cjs tests/smart-shopping-api.test.cjs
