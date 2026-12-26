@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Счёт на оплату — NEXORA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fb;color:#172033;font:15px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+a{color:#315cf5}
+.box{background:#fff;border:1px solid #e6eaf0;border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;margin-top:8px}
+input,textarea{width:100%;padding:10px;border:1px solid #dce2eb;border-radius:8px;font:inherit;background:#fff;color:#172033}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:#315cf5;color:#fff}
+button.alt{background:#eef2f8;color:#172033}
+.item{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:10px}
+.item .name{grid-column:1/-1}
+#doc{background:#fff;color:#000;padding:18px;overflow-x:auto;border:1px solid #e6eaf0}
+#doc table{width:100%;border-collapse:collapse;margin:12px 0}
+#doc th,#doc td{border:1px solid #000;padding:5px;font-size:13px;text-align:left}
+#doc p{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+@media print{
+ body{background:#fff}
+ main{padding:0;max-width:none}
+ .noprint{display:none}
+ #doc{border:0;padding:0;overflow:visible}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="noprint">
+<p><a href="./">← Учёт счетов</a></p>
+<h1>Счёт на оплату</h1>
+<div class="box">
+<strong>Ваши данные (запоминаются на этом устройстве)</strong>
+<label for="seller">Исполнитель: ФИО или название, ИНН</label>
+<textarea id="seller" rows="2"></textarea>
+<label for="bank">Реквизиты для оплаты: банк, БИК, счёт</label>
+<textarea id="bank" rows="3"></textarea>
+</div>
+<div class="box">
+<label for="num">Номер счёта</label><input id="num" value="1">
+<label for="date">Дата</label><input id="date" type="date">
+<label for="buyer">Заказчик</label><textarea id="buyer" rows="2"></textarea>
+<label>Услуги: название, количество, цена в рублях</label>
+<div id="items"></div>
+<p><button type="button" class="alt" id="add">+ Услуга</button></p>
+</div>
+<p><button type="button" id="print">Сохранить в PDF / печать</button></p>
+</div>
+<div id="doc"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const KEY='nexora_schet_seller_v1';
+const rub=k=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(k/100);
+const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e};
+
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');$('seller').value=s.seller||'';$('bank').value=s.bank||''}catch(e){}
+const d=new Date();
+$('date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+function addItem(){
+ const row=el('div',undefined,$('items'));row.className='item';
+ const make=(cls,type,ph,val)=>{const i=el('input',undefined,row);i.className=cls;i.type=type;i.placeholder=ph;i.value=val;if(type==='number'){i.min='0';i.step='0.01'}return i};
+ make('name','text','Название услуги','');
+ make('qty','number','Кол-во','1');
+ make('price','number','Цена, ₽','');
+ const x=el('button','✕',row);x.type='button';x.className='alt';
+ x.onclick=()=>{row.remove();render()};
+}
+
+function render(){
+ const doc=$('doc');doc.textContent='';
+ const date=$('date').value?$('date').value.split('-').reverse().join('.'):'';
+ el('h2','Счёт на оплату № '+$('num').value+' от '+date,doc);
+ el('p','Исполнитель: '+$('seller').value,doc);
+ el('p','Реквизиты:\n'+$('bank').value,doc);
+ el('p','Заказчик: '+$('buyer').value,doc);
+ const t=el('table',undefined,doc);
+ const head=el('tr',undefined,t);
+ ['№','Услуга','Кол-во','Цена','Сумма'].forEach(h=>el('th',h,head));
+ let total=0,n=0;
+ document.querySelectorAll('.item').forEach(r=>{
+  const name=r.querySelector('.name').value.trim();
+  const qty=Math.max(0,Number(r.querySelector('.qty').value)||0);
+  const price=Math.round(Math.max(0,Number(r.querySelector('.price').value)||0)*100);
+  if(!name)return;
+  const sum=Math.round(qty*price);total+=sum;n++;
+  const tr=el('tr',undefined,t);
+  [n,name,qty,rub(price),rub(sum)].forEach(v=>el('td',String(v),tr));
+ });
+ el('p','Итого к оплате: '+rub(total),doc).style.fontWeight='700';
+ el('p','Без НДС.',doc);
+ el('p','\nИсполнитель ____________________',doc);
+}
+
+document.addEventListener('input',()=>{
+ try{localStorage.setItem(KEY,JSON.stringify({seller:$('seller').value,bank:$('bank').value}))}catch(e){}
+ render();
+});
+$('add').onclick=()=>{addItem();render()};
+$('print').onclick=()=>window.print();
+addItem();render();
+})();
+</script>
+</body>
+</html>
