@@ -1,9 +1,18 @@
 name = "nexora-hq"
-main = "./worker.js"
+main = "./gate.js"
 compatibility_date = "2025-12-01"
 
 [assets]
 directory = "./website"
-run_worker_first = ["/api/*"]
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/invoice-control", "/invoice-control/*", "/ru/invoice-control", "/ru/invoice-control/*"]
+
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "Gate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Gate"]
 
 [previews]
