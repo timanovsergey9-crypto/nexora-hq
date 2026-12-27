@@ -4,34 +4,34 @@
     "category": "Featured business tools",
     "description": "Create client proposals with line items, quantities, pricing, optional tax and discounts, then print or save as PDF. Data stays in the browser.",
     "status": "Featured · Free browser prototype",
-    "url": "quotemaker/"
+    "url": "/quotemaker/"
   },
   {
     "name": "Invoice Control",
     "category": "NEXORA Apps",
     "description": "A private invoice tracker for freelancers and small businesses. Track due dates and overdue invoices, mark payments, and export records as CSV or JSON backup. Data stays in your browser; no emails or payments are sent.",
     "status": "Free early-access prototype",
-    "url": "invoice-control/"
+    "url": "/invoice-control/"
   },
   {
     "name": "NEXORA Wedding",
     "category": "Planning tools",
     "description": "A private wedding planner for tasks, budget, guests, vendors and the wedding-day timeline.",
     "status": "Free early-access prototype",
-    "url": "wedding/"
+    "url": "/wedding/"
   },
   {
     "name": "NEXORA Trading Intelligence",
     "category": "Market research tools",
     "description": "Explore NASDAQ-100 and global market views, scan Binance Spot markets, view charts with basic indicators, large orders and an estimated liquidation heatmap. Read-only research tool; no trading access.",
     "status": "Free beta · Read-only market research",
-    "url": "trading-intelligence/"
+    "url": "/trading-intelligence/"
   },
   {
     "name": "NEXORA Forge",
     "category": "Fitness tools",
     "description": "A strength training log: sets, weights and reps, progress charts, personal records and a rest timer. Data stays on your phone, with backup and restore. Interface in Russian.",
     "status": "Free beta",
-    "url": "tracker/about.html"
+    "url": "/tracker/about.html"
   }
 ]
