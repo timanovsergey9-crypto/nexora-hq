@@ -248,3 +248,18 @@ function escapeHtml(value) {
   addEventListener('resize', () => { size(); if (still) draw(0); });
   size(); draw(0);
 })();
+
+// Блок заказа на главных страницах (EN/RU)
+(() => {
+  const next = document.getElementById('approach');
+  if (!next || !document.getElementById('feedbackForm')) return;
+  const ru = document.documentElement.lang === 'ru';
+  const t = ru
+    ? ['НА ЗАКАЗ', 'Сделаю бота или сайт под вашу задачу', 'Опишите, что нужно автоматизировать. Обсудим объём, срок и цену до начала работы.', 'Оставить заявку ↗', 'Примеры работ', '/ru/portfolio/']
+    : ['CUSTOM WORK', 'A bot or website built for your task', 'Tell us what you want to automate. We agree on scope, timing and price before any work starts.', 'Send a request ↗', 'See our work', '/portfolio/'];
+  const section = document.createElement('section');
+  section.className = 'section';
+  section.id = 'services';
+  section.innerHTML = `<div class="container"><p class="eyebrow">${t[0]}</p><h2>${t[1]}</h2><p class="section-intro">${t[2]}</p><div class="hero-actions"><a class="button button-primary" href="#feedbackForm">${t[3]}</a><a class="text-link" href="${t[5]}">${t[4]}</a></div></div>`;
+  next.before(section);
+})();
