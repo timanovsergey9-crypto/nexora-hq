@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       name: 'NEXORA Trading Intelligence',
       category: 'Market Technology',
-      description: 'Read-only market research beta with public Binance Spot scans and backtest.',
+      description: 'Read-only multi-market research beta with NASDAQ-100, global indices and metals, Binance Spot overview, EMA, RSI and ATR charts, and large order tracking. Informational only.',
       status: 'read-only demo',
       url: '/trading-intelligence/'
     }

@@ -15,4 +15,12 @@
   <url><loc>https://timanov.online/ru/wedding/</loc><priority>0.7</priority></url>
   <url><loc>https://timanov.online/ru/privacy.html</loc><priority>0.2</priority></url>
   <url><loc>https://timanov.online/ru/terms.html</loc><priority>0.2</priority></url>
+  <url><loc>https://timanov.online/tracker/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/tracker/about.html</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/quotemaker/product/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/ru/quotemaker/product/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/invoice-control/product/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/ru/invoice-control/product/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/wedding/product/</loc><priority>0.7</priority></url>
+  <url><loc>https://timanov.online/ru/wedding/product/</loc><priority>0.7</priority></url>
 </urlset>
