@@ -37,6 +37,174 @@ function lockPage(ru) {
 <script>document.getElementById('f').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('m');try{const r=await fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:document.getElementById('c').value})});if(r.ok)location.reload();else m.textContent=${JSON.stringify(t.bad)}}catch(x){m.textContent=${JSON.stringify(t.err)}}};</script></body></html>`, "text/html", 401);
 }
 
+
+const HEAT_SYMBOLS = new Set(["NQ", "BTC", "ETH", "SOL", "BNB", "XRP", "DOGE"]);
+const HEAT_INTERVALS = new Set(["5m", "15m", "30m"]);
+const HEAT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+const heatCors = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS", "access-control-allow-headers": "Content-Type" };
+
+function heatJson(data, status, cache) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": cache || "no-store",
+      "x-content-type-options": "nosniff",
+      ...heatCors,
+    },
+  });
+}
+
+async function heatFetch(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url, { headers: { "user-agent": HEAT_UA, accept: "application/json" }, signal: ctrl.signal });
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch {}
+    return { ok: res.ok, status: res.status, body };
+  } catch (error) {
+    return { ok: false, status: 0, body: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const finite = (n) => Number.isFinite(n);
+function cleanCandles(rows) {
+  const out = [];
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 6) continue;
+    const c = row.slice(0, 6).map(Number);
+    if (!c.every(finite) || c[0] <= 0) continue;
+    if (c[2] < c[3]) continue;
+    out.push(c);
+  }
+  out.sort((a, b) => a[0] - b[0]);
+  const dedup = [];
+  for (const c of out) {
+    if (dedup.length && dedup[dedup.length - 1][0] === c[0]) dedup[dedup.length - 1] = c;
+    else dedup.push(c);
+  }
+  return dedup.slice(-500);
+}
+
+async function binanceFutures(symbol, interval) {
+  const q = "symbol=" + symbol + "USDT";
+  const [k, o] = await Promise.all([
+    heatFetch("https://fapi.binance.com/fapi/v1/klines?" + q + "&interval=" + interval + "&limit=500"),
+    heatFetch("https://fapi.binance.com/futures/data/openInterestHist?" + q + "&period=" + interval + "&limit=500"),
+  ]);
+  if (!k.ok || !Array.isArray(k.body) || !k.body.length) return null;
+  if (!o.ok || !Array.isArray(o.body) || !o.body.length) return null;
+  const candles = cleanCandles(k.body);
+  const oi = o.body.map((x) => [Number(x.timestamp), Number(x.sumOpenInterest)]).filter((x) => finite(x[0]) && finite(x[1]));
+  if (candles.length < 20 || oi.length < 10) return null;
+  oi.sort((a, b) => a[0] - b[0]);
+  return { source: "Binance Futures", candles, oi };
+}
+
+async function okxFutures(symbol, interval) {
+  const inst = symbol + "-USDT-SWAP";
+  const first = await heatFetch("https://www.okx.com/api/v5/market/candles?instId=" + inst + "&bar=" + interval + "&limit=300");
+  if (!first.ok || !first.body || first.body.code !== "0" || !Array.isArray(first.body.data) || !first.body.data.length) return null;
+  let rows = first.body.data.slice();
+  let oldest = rows[rows.length - 1][0];
+  for (let page = 0; page < 2 && rows.length < 500; page++) {
+    const more = await heatFetch("https://www.okx.com/api/v5/market/history-candles?instId=" + inst + "&bar=" + interval + "&limit=100&after=" + oldest);
+    if (!more.ok || !more.body || more.body.code !== "0" || !Array.isArray(more.body.data) || !more.body.data.length) break;
+    rows = rows.concat(more.body.data);
+    oldest = more.body.data[more.body.data.length - 1][0];
+  }
+  const candles = cleanCandles(rows.map((a) => [a[0], a[1], a[2], a[3], a[4], a[5]]));
+  if (candles.length < 20) return null;
+
+  const oiRows = [];
+  let end = "";
+  for (let page = 0; page < 6; page++) {
+    const url = "https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?instId=" + inst + "&period=" + interval + "&limit=100" + (end ? "&end=" + end : "");
+    const res = await heatFetch(url);
+    if (!res.ok || !res.body || res.body.code !== "0" || !Array.isArray(res.body.data) || !res.body.data.length) break;
+    oiRows.push(...res.body.data);
+    const nextEnd = res.body.data[res.body.data.length - 1][0];
+    if (!nextEnd || nextEnd === end) break;
+    end = nextEnd;
+    if (oiRows.length >= 500) break;
+    const oldestOi = Number(nextEnd);
+    if (oldestOi <= candles[0][0]) break;
+  }
+  const oi = oiRows.map((x) => [Number(x[0]), Number(x[2])]).filter((x) => finite(x[0]) && finite(x[1]) && x[1] > 0);
+  if (oi.length < 10) return null;
+  oi.sort((a, b) => a[0] - b[0]);
+  const seen = new Set();
+  const uniq = [];
+  for (const row of oi) {
+    if (seen.has(row[0])) continue;
+    seen.add(row[0]);
+    uniq.push(row);
+  }
+  return { source: "OKX USDT perpetual futures", candles, oi: uniq.slice(-500) };
+}
+
+const YAHOO_RANGE = { "5m": "5d", "15m": "1mo", "30m": "1mo" };
+
+async function yahooNq(interval) {
+  const path = "/v8/finance/chart/NQ%3DF?interval=" + interval + "&range=" + YAHOO_RANGE[interval] + "&includePrePost=false";
+  let res = await heatFetch("https://query1.finance.yahoo.com" + path);
+  if (!res.ok || !res.body || !res.body.chart || !res.body.chart.result) {
+    res = await heatFetch("https://query2.finance.yahoo.com" + path);
+  }
+  const result = res.body && res.body.chart && res.body.chart.result && res.body.chart.result[0];
+  if (!res.ok || !result || !Array.isArray(result.timestamp)) return null;
+  const q = result.indicators && result.indicators.quote && result.indicators.quote[0];
+  if (!q) return null;
+  const rows = [];
+  for (let i = 0; i < result.timestamp.length; i++) {
+    const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i], v = q.volume[i];
+    if ([o, h, l, c].some((n) => n == null || !Number.isFinite(Number(n)))) continue;
+    const t = Number(result.timestamp[i]) * 1000;
+    rows.push([t, Number(o), Number(h), Number(l), Number(c), Number.isFinite(Number(v)) ? Number(v) : 0]);
+  }
+  const candles = cleanCandles(rows);
+  if (candles.length < 20) return null;
+  return {
+    source: "Yahoo Finance NQ=F",
+    instrument: "NQ=F",
+    model: "volume-swing-liquidity",
+    candles,
+    oi: [],
+  };
+}
+
+async function heatmapApi(request, url, ctx) {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...heatCors, "cache-control": "no-store" } });
+  if (request.method !== "GET") return heatJson({ error: "Method not allowed" }, 405);
+  const symbol = String(url.searchParams.get("symbol") || "").trim().toUpperCase();
+  const interval = String(url.searchParams.get("interval") || "").trim();
+  if (!HEAT_SYMBOLS.has(symbol) || !HEAT_INTERVALS.has(interval)) {
+    return heatJson({ error: "Unsupported symbol or interval" }, 400);
+  }
+  const cacheKey = new Request(url.origin + "/api/heatmap?symbol=" + symbol + "&interval=" + interval, { method: "GET" });
+  const cache = caches.default;
+  const hit = await cache.match(cacheKey);
+  if (hit) return hit;
+
+  let payload = null;
+  if (symbol === "NQ") payload = await yahooNq(interval);
+  else {
+    payload = await binanceFutures(symbol, interval);
+    if (!payload) payload = await okxFutures(symbol, interval);
+  }
+  if (!payload) return heatJson({ error: "Market data unavailable", symbol, interval }, 502);
+  const body = { source: payload.source, symbol, interval, candles: payload.candles, oi: payload.oi };
+  if (payload.instrument) body.instrument = payload.instrument;
+  if (payload.model) body.model = payload.model;
+  const response = heatJson(body, 200, "public, max-age=30");
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
+  return response;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -65,6 +233,7 @@ export default {
         el.append(`<link rel="manifest" href="${base}manifest.webmanifest"><link rel="icon" href="${base}icon.svg"><script src="${base}pwa.js" defer></script>`, { html: true });
       } }).transform(res);
     }
+    if (url.pathname === "/api/heatmap") return heatmapApi(request, url, ctx);
     if (url.pathname.startsWith("/api/")) return site.fetch(request, env, ctx);
     return env.ASSETS.fetch(request);
   }
