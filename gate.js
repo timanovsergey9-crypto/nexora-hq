@@ -209,6 +209,7 @@ async function heatmapApi(request, url, ctx) {
   if (symbol === "NQ") payload = await yahooNq(interval);
   else {
     payload = await binanceFutures(symbol, interval);
+    if (!payload) payload = await gateFutures(symbol, interval);
     if (!payload) payload = await okxFutures(symbol, interval);
     if (!payload) payload = await gateFutures(symbol, interval);
   }

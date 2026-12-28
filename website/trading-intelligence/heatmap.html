@@ -54,7 +54,7 @@ const i=Math.max(0,Math.min(v.length-1,Math.floor((touch[0]-L)/cw))),p=Math.max(
 x.fillStyle='#fff9';x.fillRect(L+(i+.5)*cw,0,1,H);x.fillRect(L,y(p),W,1);
 $('tip').textContent=`${tm(v[i][0])} · ${f(p)} · ${en?'strength':'сила зоны'} ${Math.round(q/max*100)}%`}
 async function load(reset){const id=++req;bs.forEach((b,i)=>b.classList.toggle('on',i==per));if(reset){touch=null;SRC='';setNote();$('tip').textContent=en?'Loading…':'Загрузка…'}
-try{const sym=$('s').value;const r=await fetch('/api/heatmap?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(P[per][1]),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;const data=await r.json();if(id!=req)return;
+try{const sym=$('s').value;let r,data;for(let n=0;n<3;n++){try{r=await fetch('/api/heatmap?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(P[per][1]),{cache:'no-store',signal:AbortSignal.timeout(20000)});if(r.ok){data=await r.json();break}}catch{}if(n<2)await new Promise(z=>setTimeout(z,700))}if(!data)throw 0;if(id!=req)return;
 if(!Array.isArray(data.candles)||!data.candles.length)throw 0;
 D=data.candles.map(a=>a.slice(0,6).map(Number)).filter(a=>a.every(Number.isFinite));
 O=new Map((data.oi||[]).map(x=>[Number(x[0]),Number(x[1])]));
