@@ -147,6 +147,21 @@ async function okxFutures(symbol, interval) {
   return { source: "OKX USDT perpetual futures", candles, oi: uniq.slice(-500) };
 }
 
+async function gateFutures(symbol, interval) {
+  const contract = symbol + "_USDT";
+  const [k, o] = await Promise.all([
+    heatFetch("https://api.gateio.ws/api/v4/futures/usdt/candlesticks?contract=" + contract + "&interval=" + interval + "&limit=500"),
+    heatFetch("https://api.gateio.ws/api/v4/futures/usdt/contract_stats?contract=" + contract + "&interval=" + interval + "&limit=500"),
+  ]);
+  if (!k.ok || !Array.isArray(k.body) || !k.body.length) return null;
+  if (!o.ok || !Array.isArray(o.body) || !o.body.length) return null;
+  const candles = cleanCandles(k.body.map((a) => [Number(a.t) * 1000, a.o, a.h, a.l, a.c, a.v]));
+  const oi = o.body.map((x) => [Number(x.time) * 1000, Number(x.open_interest)]).filter((x) => finite(x[0]) && finite(x[1]) && x[1] > 0);
+  if (candles.length < 20 || oi.length < 10) return null;
+  oi.sort((a, b) => a[0] - b[0]);
+  return { source: "Gate.io USDT perpetual futures", candles, oi: oi.slice(-500) };
+}
+
 const YAHOO_RANGE = { "5m": "5d", "15m": "1mo", "30m": "1mo" };
 
 async function yahooNq(interval) {
@@ -195,6 +210,7 @@ async function heatmapApi(request, url, ctx) {
   else {
     payload = await binanceFutures(symbol, interval);
     if (!payload) payload = await okxFutures(symbol, interval);
+    if (!payload) payload = await gateFutures(symbol, interval);
   }
   if (!payload) return heatJson({ error: "Market data unavailable", symbol, interval }, 502);
   const body = { source: payload.source, symbol, interval, candles: payload.candles, oi: payload.oi };
