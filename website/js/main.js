@@ -264,3 +264,20 @@ function escapeHtml(value) {
   section.innerHTML = `<div class="container"><p class="eyebrow">${t[0]}</p><h2>${t[1]}</h2><p class="section-intro">${t[2]}</p><div class="hero-actions"><a class="button button-primary" href="#${contactTarget.id}">${t[3]}</a><a class="text-link" href="${t[5]}">${t[4]}</a></div></div>`;
   next.before(section);
 })();
+
+// Главный продукт на главных страницах и единый бренд NEXORA
+(() => {
+  const before = document.getElementById('products');
+  if (!before) return;
+  const ru = document.documentElement.lang === 'ru';
+  document.querySelectorAll('.brand span:not(.brand-symbol)').forEach(el => { if (/timanov|тиманов/i.test(el.textContent)) el.textContent = 'NEXORA'; });
+  document.querySelectorAll('.brand-symbol').forEach(el => { if (/^\s*[TТ]\s*$/.test(el.textContent)) el.textContent = 'N'; });
+  const t = ru
+    ? ['ГЛАВНЫЙ ПРОДУКТ', 'Смета для клиента за несколько минут', 'QuoteMaker: позиции, цены, налог и скидка. Сохраните в PDF. Данные остаются в вашем браузере.', 'Составить смету бесплатно ↗', '/ru/quotemaker/', '/js/quotemaker-ru.png', 'Экран QuoteMaker с примером сметы']
+    : ['FEATURED PRODUCT', 'A client quote in minutes', 'QuoteMaker: line items, prices, tax and discount. Save as PDF. Your data stays in your browser.', 'Create a free quote ↗', '/quotemaker/', '/js/quotemaker-en.png', 'QuoteMaker screen with an example quote'];
+  const section = document.createElement('section');
+  section.className = 'section';
+  section.id = 'featured';
+  section.innerHTML = `<div class="container"><p class="eyebrow">${t[0]}</p><h2>${t[1]}</h2><p class="section-intro">${t[2]}</p><div class="hero-actions"><a class="button button-primary" href="${t[4]}">${t[3]}</a></div><a href="${t[4]}"><img src="${t[5]}" alt="${t[6]}" style="display:block;width:100%;max-width:420px;margin:24px auto 0;border-radius:16px;border:1px solid rgba(255,255,255,.15)"></a></div>`;
+  before.before(section);
+})();
