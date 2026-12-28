@@ -100,22 +100,30 @@
         <div class="about-copy"><p>TIMANOV is the founder-led technology venture of Sergey Timanov. NEXORA is its digital product ecosystem, bringing together useful software, digital resources and AI-enabled solutions.</p><p>Our work follows a disciplined cycle: identify meaningful problems, research customer needs, develop focused solutions, validate them through real use and improve what delivers measurable value.</p><p>We believe a strong digital business is built on trust, clear communication, responsible use of technology and sustainable growth — not on promises that cannot be demonstrated.</p></div>
       </div>
     </section>
-    <section class="contact-strip">
-      <div class="container contact-inner"><div><p class="eyebrow">CONTACT TIMANOV</p><h2>Clear communication. No guesswork.</h2><p class="contact-note">Questions about a product, partnership enquiries or ideas? Write to our team. We read every message.</p>
-          <a class="contact-email" href="mailto:nexoraoff01@gmail.com">nexoraoff01@gmail.com</a>
-          <form class="feedback-form" id="feedbackForm">
-            <label for="feedbackName">Your name</label><input id="feedbackName" name="name" type="text" required maxlength="100" placeholder="Your name">
-            <label for="feedbackType">What is your message about?</label>
-            <select id="feedbackType" name="topic" required><option value="Product question">Product question</option><option value="Feedback / suggestion">Feedback / suggestion</option><option value="Bug report">Bug report</option><option value="Partnership">Partnership</option></select>
-            <label for="feedbackMessage">Your message</label>
-            <textarea id="feedbackMessage" name="message" required minlength="8" maxlength="3000" rows="3" placeholder="Tell us how we can help…"></textarea>
-            <label for="feedbackEmail">Your email (so we can reply)</label>
-            <input id="feedbackEmail" name="email" type="email" required maxlength="160" placeholder="you@example.com">
-            <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px">
-            <button class="button button-light" type="submit">Send message ↗</button>
-            <p class="form-hint" id="feedbackStatus" role="status" aria-live="polite">Your message will be sent securely to the NEXORA team.</p>
-          </form>
-        </div><div class="contact-side"><span class="contact-side-mark">T</span><p>Real feedback helps us build better products.</p></div></div>
+    <section class="contact-strip direct-contact" id="contact">
+      <div class="container">
+        <div class="direct-card">
+          <div class="direct-main">
+            <p class="eyebrow">CONTACT TIMANOV</p>
+            <h2>Clear communication.<br><span>No guesswork.</span></h2>
+            <p class="direct-lead">Questions about a product, partnership enquiries or ideas? Email our team directly in one click — we read every message.</p>
+            <div class="direct-email">
+              <span class="direct-email-value">nexoraoff01@gmail.com</span>
+              <button class="direct-copy" id="copyEmail" type="button" data-copied="Copied ✓">Copy email</button>
+            </div>
+            <div class="direct-actions">
+              <a class="direct-primary" href="mailto:nexoraoff01@gmail.com">Email us now <span aria-hidden="true">↗</span></a>
+              <a class="direct-secondary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=nexoraoff01@gmail.com" target="_blank" rel="noopener noreferrer">Open in Gmail <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <aside class="direct-topics" aria-label="Quick topics">
+            <p class="direct-topics-label">QUICK TOPICS (1-CLICK SUBJECT)</p>
+            <a class="direct-topic" href="mailto:nexoraoff01@gmail.com?subject=TIMANOV%20%2F%20NEXORA%20%E2%80%94%20Product%20question"><strong>Product question <span aria-hidden="true">↗</span></strong><span>Opens email with subject prefilled</span></a>
+            <a class="direct-topic" href="mailto:nexoraoff01@gmail.com?subject=TIMANOV%20%2F%20NEXORA%20%E2%80%94%20Feedback%20%2F%20suggestion"><strong>Feedback / suggestion <span aria-hidden="true">↗</span></strong><span>Share ideas or report a bug</span></a>
+            <a class="direct-topic" href="mailto:nexoraoff01@gmail.com?subject=TIMANOV%20%2F%20NEXORA%20%E2%80%94%20Partnership%20enquiry"><strong>Partnership enquiry <span aria-hidden="true">↗</span></strong><span>Direct line to NEXORA team</span></a>
+          </aside>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="footer"><div class="container footer-main"><a class="brand" href="/"><span class="brand-symbol" aria-hidden="true">T</span><span>TIMANOV</span></a><p>Independent digital products, built around real needs.</p><nav aria-label="Legal"><a href="mailto:nexoraoff01@gmail.com">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/timanovsergey9-crypto/nexora-hq" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav></div><div class="container footer-bottom"><span>© <span id="year"></span> TIMANOV. All rights reserved.</span><span>An independent technology venture by Sergey Timanov</span></div></footer>
@@ -179,38 +187,43 @@ if (canvas) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("feedbackForm");
-  if (!form) return;
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const status = document.getElementById("feedbackStatus");
-    const button = form.querySelector('button[type="submit"]');
-    const originalButtonText = button.textContent;
-    const formData = new FormData(form);
-    const payload = {
-      name: String(formData.get("name") || "").trim(),
-      email: String(formData.get("email") || "").trim(),
-      topic: String(formData.get("topic") || "").trim(),
-      message: String(formData.get("message") || "").trim(),
-      _honey: String(formData.get("_honey") || "")
-    };
-    button.disabled = true;
-    status.textContent = "Sending your message…";
+  const button = document.getElementById("copyEmail");
+  if (!button) return;
+  const email = "nexoraoff01@gmail.com";
+  const original = button.textContent;
+  const copied = button.getAttribute("data-copied") || "Copied ✓";
+  const fallbackCopy = (text) => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    area.remove();
+    return ok;
+  };
+  button.addEventListener("click", async () => {
+    let ok = false;
     try {
-      const response = await fetch("/api/contact", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) throw new Error(result.error || "Send failed");
-      status.textContent = "Thank you. Your message has been sent to the TIMANOV / NEXORA team.";
-      form.reset();
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+        ok = true;
+      }
     } catch (error) {
-      status.textContent = "We couldn't send your message. Please try again later or email nexoraoff01@gmail.com directly.";
-    } finally {
-      button.disabled = false;
-      button.textContent = originalButtonText;
+      ok = false;
     }
+    if (!ok) ok = fallbackCopy(email);
+    if (!ok) return;
+    button.textContent = copied;
+    window.clearTimeout(button._copyTimer);
+    button._copyTimer = window.setTimeout(() => { button.textContent = original; }, 1800);
   });
 });
-  </script>
+</script>
 </body>
 </html>
