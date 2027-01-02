@@ -40,5 +40,5 @@ catch{if(id==run){$('st').textContent='Нет связи';$('st').style.color='#
 const zoom=k=>{n=Math.max(20,Math.min(150,n+k));chart()};$('i').onclick=()=>zoom(-10);$('o').onclick=()=>zoom(10);
 $('s').onchange=$('t').onchange=()=>load(true);let px;$('c').onpointerdown=e=>px=e.clientX;
 $('c').onpointermove=e=>{if(px==null)return;const step=($('c').clientWidth-64)/n,m=Math.trunc((e.clientX-px)/step);if(m){off=Math.max(0,Math.min(K.length-n,off+m));px+=m*step;chart()}};
-$('c').onpointerup=$('c').onpointercancel=()=>px=null;onresize=()=>{chart();map()};load(true);setInterval(async()=>{if(busy)return;busy=1;await load();busy=0},1000);
+$('c').onpointerup=$('c').onpointercancel=()=>px=null;onresize=()=>{chart();map()};load(true);setInterval(async()=>{if(busy)return;busy=1;await load();busy=0},15000);
 </script></body></html>
