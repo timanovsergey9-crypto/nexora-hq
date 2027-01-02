@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA Trading Intelligence</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA Trading Intelligence</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/trading-intelligence/manifest.webmanifest"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b100e;color:#f1f5ee;font:15px system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #293b30}header a{color:#fff;text-decoration:none;font-size:22px}header b{flex:1}
@@ -6,8 +6,8 @@ button,input{background:#15221b;color:#f1f5ee;border:1px solid #344b3b;border-ra
 p{margin:0;padding:6px 10px;color:#a0b0a2;font-size:13px}section{flex:1;min-height:0;display:none;flex-direction:column}section.show{display:flex}iframe{flex:1;border:0;width:100%}
 .bar{display:flex;gap:6px;overflow-x:auto;padding:4px 10px;flex:none}.bar button{white-space:nowrap}input{margin:6px 10px}.list{overflow:auto;flex:1}
 .w{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid #26392d;border-radius:0;background:none;padding:11px 12px}.w small{display:block;color:#a0b0a2}.w span:last-child{text-align:right}
-nav{display:flex;border-top:1px solid #293b30}nav button{flex:1;border:0;border-radius:0;padding:12px 2px;background:#101b15}</style></head><body>
-<header><a id="home" href="/ru/">←</a><b>NEXORA Trading Intelligence</b><button id="lang">EN</button></header>
+nav{display:flex;border-top:1px solid #293b30}nav button{flex:1;border:0;border-radius:0;padding:12px 2px;background:#101b15}@media print{header button,header a,nav{display:none!important}body{height:auto;display:block}section{display:none!important}section.show{display:block!important}iframe{display:none!important}#hint{color:#111}}</style></head><body>
+<header><button id="shareReport" type="button">Поделиться</button><button id="printReport" type="button">PDF</button><a id="home" href="/ru/">←</a><b>NEXORA Trading Intelligence</b><button id="lang">EN</button></header>
 <p id="hint"></p>
 <section><input id="q"><div class="bar" id="sort"></div><div class="list" id="market"></div></section>
 <section><iframe id="chart" src="mobile.html"></iframe></section>
@@ -44,7 +44,7 @@ const walk=()=>{const it=d.createTreeWalker(d.body,4);let n;while(n=it.nextNode(
 const P=w.CanvasRenderingContext2D.prototype,old=P.fillText;P.fillText=function(s,...a){return old.call(this,tr(String(s)),...a)};
 walk();new w.MutationObserver(walk).observe(d.body,{childList:true,subtree:true,characterData:true})}
 function apply(){document.documentElement.lang=lang;$('lang').textContent=lang=='ru'?'EN':'RU';$('home').href=lang=='ru'?'/ru/':'/';$('q').placeholder=t().find;buttons($('sort'),t().sort,sort,i=>{sort=i;apply()});if($('tv').src)show(idx);market();go(tab)}
-$('chart').onload=translate;$('q').oninput=market;
+$('shareReport').onclick=async()=>{const text='NEXORA Trading Intelligence · '+t().tabs[tab]+' · '+$('hint').textContent;try{if(navigator.share)await navigator.share({title:'NEXORA Trading Intelligence',text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);alert('Сводка скопирована')}else alert(text)}catch(e){if(e.name!=='AbortError')alert('Поделиться сейчас не удалось')}};$('printReport').onclick=()=>window.print();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/trading-intelligence/sw.js').catch(()=>{}));$('chart').onload=translate;$('q').oninput=market;
 $('lang').onclick=()=>{lang=lang=='ru'?'en':'ru';try{localStorage.lang=lang}catch{}apply();$('chart').contentWindow.location.reload();$('map').removeAttribute('src');go(tab)};
 $('market').textContent=t().load;apply();tickers();setInterval(()=>{if(tab==0)tickers();if(tab==3)scan();info()},15000);
 </script></body></html>
