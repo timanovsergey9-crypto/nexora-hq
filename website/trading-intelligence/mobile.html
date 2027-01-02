@@ -1,10 +1,10 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEXORA — терминал</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
-:root{color-scheme:dark;--bg:#090d16;--panel:#152036;--line:#2a3d55;--text:#eef3ff;--muted:#91a0b8;--accent:#54d6d0}
+:root{color-scheme:dark;--bg:#0b100e;--panel:#15221b;--line:#344b3b;--text:#f1f5ee;--muted:#a0b0a2;--accent:#19b979}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{display:flex;gap:6px;padding:8px;border-bottom:1px solid #243047}select,button,header a{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:15px;padding:8px;min-width:44px}select{flex:1}header a{text-decoration:none;text-align:center;font-size:20px;line-height:22px}
+header{display:flex;gap:6px;padding:8px;border-bottom:1px solid #293b30}select,button,header a{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:15px;padding:8px;min-width:44px}select{flex:1}header a{text-decoration:none;text-align:center;font-size:20px;line-height:22px}
 button:focus-visible,select:focus-visible,header a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#info{display:flex;justify-content:space-between;padding:0 10px;font-weight:700}small{color:var(--muted);padding:4px 10px}canvas{width:100%;min-height:0;touch-action:none}#c{flex:1}.r{display:flex;justify-content:space-between;padding:0 10px;line-height:22px;font-size:14px}.now{background:var(--accent);border-color:var(--accent);color:#090d16;font-weight:700}</style></head><body>
+#info{display:flex;justify-content:space-between;padding:0 10px;font-weight:700}small{color:var(--muted);padding:4px 10px}canvas{width:100%;min-height:0;touch-action:none}#c{flex:1}.r{display:flex;justify-content:space-between;padding:0 10px;line-height:22px;font-size:14px}.now{background:var(--accent);border-color:var(--accent);color:#0b100e;font-weight:700}</style></head><body>
 <header><a href="/ru/" aria-label="Назад на сайт">←</a><select id="s"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option></select><select id="t"><option value="heat">🔥 Карта</option><option>1m</option><option>5m</option><option selected>15m</option><option>1h</option><option>4h</option><option>1d</option></select><button id="o" aria-label="Отдалить">−</button><button id="i" aria-label="Приблизить">+</button></header>
 <div id="info"><span id="p">Загрузка…</span><span id="st"></span></div><canvas id="c"></canvas><small id="note">Крупные заявки: цена и сумма. Исполненные или снятые пропадают.</small><div id="m"></div>
 <script>
@@ -12,8 +12,8 @@ const $=id=>document.getElementById(id),API='https://data-api.binance.vision/api
 const f=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:v<100?3:v<10000?1:0});
 const get=async u=>{const r=await fetch(API+u,{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;return r.json()};
 function setup(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.scale(d,d);x.font='12px system-ui';return[x,w,h]}
-function scale(x,w,lo,hi,y){for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4;x.fillStyle='#1d2a40';x.fillRect(0,y(v),w-64,1);x.fillStyle='#d1dbea';x.fillText(f(v),w-60,y(v)+4)}}
-function tag(x,w,y,v){x.fillStyle='#f5d76e';x.fillRect(0,y,w-64,1);x.fillRect(w-64,y-9,64,18);x.fillStyle='#111';x.fillText(f(v),w-60,y+4)}
+function scale(x,w,lo,hi,y){for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4;x.fillStyle='#26392d';x.fillRect(0,y(v),w-64,1);x.fillStyle='#d1dbea';x.fillText(f(v),w-60,y(v)+4)}}
+function tag(x,w,y,v){x.fillStyle='#d6b35c';x.fillRect(0,y,w-64,1);x.fillRect(w-64,y-9,64,18);x.fillStyle='#111';x.fillText(f(v),w-60,y+4)}
 // Расчётная модель: объём свечи считается открытыми позициями с плечом 10–100x; уровень исчезает, когда цена его прошла
 function heat(x,w,h){if(!K.length)return;const d=K.map(a=>a.map(Number)),from=Math.max(0,d.length-n*2),v=d.slice(from),lo=Math.min(...v.map(a=>a[3]))*.97,hi=Math.max(...v.map(a=>a[2]))*1.03,R=110,row=p=>Math.floor((p-lo)/(hi-lo)*R),A=new Array(R).fill(0),G=[];
 d.forEach((a,i)=>{for(let r=Math.max(0,row(a[3]));r<=Math.min(R-1,row(a[2]));r++)A[r]=0;for(const[lev,k]of[[10,.35],[25,.3],[50,.2],[100,.15]])for(const p of[a[4]*(1-1/lev),a[4]*(1+1/lev)]){const r=row(p);if(r>=0&&r<R)A[r]+=a[5]*k}if(i>=from)G.push([...A])});
@@ -23,11 +23,11 @@ v.forEach((a,i)=>{const cx=(i+.5)*cw;x.fillStyle=a[4]>=a[1]?'#42d392':'#ff5470';
 for(let k=0;k<5;k++){const p=lo+(hi-lo)*k/4;x.fillStyle='#d1dbea';x.fillText(f(p),w-60,y(p)+4)}
 const last=v.at(-1)[4],peak=up=>{let best=-1;A.forEach((q,r)=>{const p=lo+(r+.5)*(hi-lo)/R;if((up?p>last:p<last)&&q>0&&(best<0||q>A[best]))best=r});return best<0?null:lo+(best+.5)*(hi-lo)/R};
 [[peak(true),'▲ Short '],[peak(false),'▼ Long ']].forEach(([p,t])=>{if(p==null)return;const s=t+f(p),tw=x.measureText(s).width+10;x.fillStyle='#fff';x.fillRect(4,y(p),w-68,1);x.fillRect(4,y(p)-9,tw,18);x.fillStyle='#111';x.fillText(s,9,y(p)+4)});
-tag(x,w,y(last),last);x.fillStyle='#91a0b8';x.fillText(Math.round(v.length/4)+(en?' h':' ч'),4,h-4);x.fillText(en?'now':'сейчас',w-112,h-4)}
+tag(x,w,y(last),last);x.fillStyle='#a0b0a2';x.fillText(Math.round(v.length/4)+(en?' h':' ч'),4,h-4);x.fillText(en?'now':'сейчас',w-112,h-4)}
 function chart(){const[x,w,h]=setup($('c'));if($('t').value=='heat')return heat(x,w,h);if(!K.length)return;const end=K.length-off,d=K.slice(Math.max(0,end-n),end).map(a=>a.map(Number));
 let lo=Math.min(...d.map(a=>a[3])),hi=Math.max(...d.map(a=>a[2]));const pad=(hi-lo)*.05||1;lo-=pad;hi+=pad;const ph=h*.78,y=v=>8+(hi-v)/(hi-lo)*(ph-16),st=(w-64)/n,mv=Math.max(...d.map(a=>a[5]))||1;scale(x,w,lo,hi,y);
 d.forEach((a,i)=>{const cx=(i+.5)*st,bw=Math.max(1,st*.7);x.fillStyle=a[4]>=a[1]?'#42d392':'#ff7185';x.fillRect(cx-.5,y(a[2]),1,y(a[3])-y(a[2]));x.fillRect(cx-bw/2,y(Math.max(a[1],a[4])),bw,Math.max(1,Math.abs(y(a[1])-y(a[4]))));const vh=a[5]/mv*(h-ph-20);x.globalAlpha=.5;x.fillRect(cx-bw/2,h-18-vh,bw,vh);x.globalAlpha=1});
-x.fillStyle='#91a0b8';[0,.5,1].forEach(q=>{const a=d[Math.round(q*(d.length-1))],s=new Date(a[0]).toLocaleString('ru-RU',$('t').value=='1d'?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});x.fillText(s,q*(w-64-x.measureText(s).width),h-4)});
+x.fillStyle='#a0b0a2';[0,.5,1].forEach(q=>{const a=d[Math.round(q*(d.length-1))],s=new Date(a[0]).toLocaleString('ru-RU',$('t').value=='1d'?{day:'2-digit',month:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});x.fillText(s,q*(w-64-x.measureText(s).width),h-4)});
 const last=+K.at(-1)[4];if(last>=lo&&last<=hi)tag(x,w,y(last),last)}
 function map(){if(!B){$('m').innerHTML='';return}const step={BTCUSDT:10,ETHUSDT:1,SOLUSDT:.1,BNBUSDT:.5}[$('s').value];
 const walls=(l,round)=>{const g=new Map();for(const[p,q]of l){const k=+(round(+p/step)*step).toFixed(2);g.set(k,(g.get(k)||0)+p*q)}return[...g].sort((a,b)=>b[1]-a[1]).slice(0,5).sort((a,b)=>b[0]-a[0])};
