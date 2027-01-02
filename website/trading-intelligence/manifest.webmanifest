@@ -1,0 +1,17 @@
+{
+  "name": "NEXORA Trading Intelligence",
+  "short_name": "NEXORA Trading",
+  "start_url": "/trading-intelligence/app.html",
+  "scope": "/trading-intelligence/",
+  "display": "standalone",
+  "background_color": "#0b100e",
+  "theme_color": "#0b100e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
