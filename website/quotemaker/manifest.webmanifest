@@ -1,0 +1,17 @@
+{
+  "name": "NEXORA QuoteMaker",
+  "short_name": "QuoteMaker",
+  "start_url": "/quotemaker/",
+  "scope": "/quotemaker/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#101a31",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
